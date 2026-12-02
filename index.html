@@ -233,10 +233,11 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
 'use strict';
 
 /* ---------- deployment settings ----------
-   Outside a Claude artifact the shared counts come from Firebase. Paste the web app config
-   from the Firebase console here (it is public by design; access is controlled by firestore.rules).
-   With null, the page runs on its own and shows only the visitor's own choices. */
-var FIREBASE_CONFIG = null;
+   Outside a Claude artifact the shared counts come from Firebase. The web app config lives in
+   firebase-config.js next to this page, which sets window.FIREBASE_CONFIG (the config is public
+   by design; access is controlled by firestore.rules). Without that file, the page runs on its
+   own and shows only the visitor's own choices. */
+var FIREBASE_CONFIG_URL = 'firebase-config.js';
 var FIREBASE_SDK = '13.4.0';
 
 /* ---------- small helpers ---------- */
@@ -955,9 +956,17 @@ function connect(){
     var c = window.claude;
     if(c && typeof c.use === 'function') return connectClaude(c);
     if(framed && ++tries < 20) return setTimeout(wait, 100);   // an artifact's runtime may arrive a moment late
-    if(FIREBASE_CONFIG) return connectFirebase(FIREBASE_CONFIG);
-    goLocal();
+    loadConfig(function(cfg){ if(cfg) connectFirebase(cfg); else goLocal(); });
   })();
+}
+// Loads firebase-config.js if it exists; a missing file just means no shared counts.
+function loadConfig(done){
+  if(window.FIREBASE_CONFIG) return done(window.FIREBASE_CONFIG);
+  var sc = document.createElement('script');
+  sc.src = FIREBASE_CONFIG_URL;
+  sc.onload = function(){ var c = window.FIREBASE_CONFIG; done(c && typeof c === 'object' && c.projectId ? c : null); };
+  sc.onerror = function(){ done(null); };
+  document.head.appendChild(sc);
 }
 
 function connectClaude(c){

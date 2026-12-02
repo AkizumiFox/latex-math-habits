@@ -17,8 +17,10 @@ Without a back end the page already works; it just shows each visitor only their
 ## Turn on the shared counts (Firebase)
 
 1. Create a Firebase project (the no-cost Spark plan is enough) and register a **Web app** in it.
-2. Copy the web app's config object into `FIREBASE_CONFIG` near the top of the script in `index.html`.
-   The config is public by design; access is controlled by the security rules.
+2. Put the web app's config in a file named `firebase-config.js` next to `index.html`:
+   paste the `const firebaseConfig = { ... };` snippet from the console and end the file with
+   `window.FIREBASE_CONFIG = firebaseConfig;`. The config is public by design; access is
+   controlled by the security rules.
 3. In **Authentication**, enable the **Anonymous** sign-in provider.
 4. Create a **Cloud Firestore** database in production mode and publish the contents of
    `firestore.rules` as its rules.
