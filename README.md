@@ -7,6 +7,9 @@ your choices restyle the rest of the page, and the appendix turns them into a pr
 
 The site is static: `index.html`, KaTeX in `vendor/`, Latin Modern in `fonts/`. There is no build step.
 
+The page is in English by default and has a Traditional Chinese version; `#zh` at the end of the
+URL opens it in Chinese. A switch in the top corner toggles light and dark.
+
 ## Deploy the page
 
 1. Push this repository to GitHub.

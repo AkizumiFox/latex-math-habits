@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LaTeX Math Typesetting Habits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/katex.min.css">
+<script>try{var t=localStorage.getItem("latex-habits-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
 /* Layout idea: one article-class column (about 38rem), every question is a
    booktabs table whose rows are the choices; share of answers is drawn as a
@@ -17,11 +21,13 @@
   --accent:#1b3a93;
   --accent-soft:#eef1fa;
   --warn:#9b1c1c;
-  --serif:"Latin Modern","Latin Modern Roman","CMU Serif","Computer Modern",Georgia,"Times New Roman",serif;
-  --mono:"KaTeX_Typewriter","Latin Modern Mono",ui-monospace,Menlo,Consolas,monospace;
+  --serif:"Latin Modern","Latin Modern Roman","CMU Serif","Computer Modern","Noto Serif TC","Songti TC","PMingLiU",Georgia,"Times New Roman",serif;
+  --mono:"KaTeX_Typewriter","Latin Modern Mono","Noto Serif TC",ui-monospace,Menlo,Consolas,monospace;
   --measure:38rem;
+  --indent:1.5em;
   color-scheme:light;
 }
+html[lang="zh-Hant"]{--indent:2em}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#17181b; --ink:#e9e5db; --muted:#9c988d; --hair:#3a3b41;
@@ -42,16 +48,34 @@
 
 *{box-sizing:border-box}
 html{font-size:clamp(17px,calc(15.5px + .32vw),19.5px);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.45;font-variant-numeric:tabular-nums}
-main{max-width:var(--measure);margin:0 auto;padding:clamp(2.2rem,7vw,5rem) 1.25rem 2.5rem}
+body{margin:0;position:relative;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:var(--measure);margin:0 auto;padding:clamp(3.4rem,7vw,5rem) 1.25rem 2.5rem}
 .katex{font-size:1em}
 .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:.15em 0}
 code,pre{font-family:var(--mono);font-size:.95em}
-p{margin:0;text-align:justify;text-indent:1.5em;hyphens:auto;-webkit-hyphens:auto}
+p{margin:0;text-align:justify;text-indent:var(--indent);hyphens:auto;-webkit-hyphens:auto}
 h2+p,.noindent{text-indent:0}
 a,button.link{color:var(--accent);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 a:hover,button.link:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+/* language and theme controls, outside the page proper */
+.controls{position:absolute;top:.8rem;right:1.1rem;display:flex;gap:1.2em;align-items:center;font-size:.85rem;color:var(--muted);z-index:2}
+.controls .lang{display:flex;gap:.45em;align-items:center}
+.controls .lang button{color:var(--muted)}
+.controls .lang button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.theme{display:flex;gap:.5em;align-items:center;cursor:pointer}
+.switch{width:2.1em;height:1.15em;border:.07em solid var(--ink);border-radius:1em;background:transparent;padding:0;position:relative;cursor:pointer;font:inherit;flex:none}
+.switch .knob{position:absolute;top:50%;left:.16em;width:.72em;height:.72em;border-radius:50%;background:var(--ink);transform:translateY(-50%);transition:left .18s}
+.switch[aria-checked="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.switch[aria-checked="true"] .knob{left:calc(100% - .88em);background:var(--accent)}
+
+/* Chinese: looser leading, no italics for CJK */
+html[lang="zh-Hant"] body{line-height:1.6}
+html[lang="zh-Hant"] p{hyphens:manual;-webkit-hyphens:manual}
+html[lang="zh-Hant"] .it,html[lang="zh-Hant"] .items{font-style:normal}
+html[lang="zh-Hant"] .thm i.lbl{font-style:normal;font-weight:700}
+html[lang="zh-Hant"] .name{line-height:1.35}
 
 /* \maketitle */
 .maketitle{text-align:center;margin-bottom:2.4rem}
@@ -132,7 +156,8 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
 /* verbatim */
 .verb{position:relative;border:.05em solid var(--ink);margin-top:.9rem}
 .verb pre{margin:0;padding:.8em 1em;overflow-x:auto;line-height:1.4;white-space:pre}
-.verb .copy{position:absolute;top:.35em;right:.6em;font-size:.9rem;background:var(--paper);padding:0 .3em}
+.verb{margin-top:2.1rem}
+.verb .copy{position:absolute;top:-1.75em;right:0;font-size:.9rem}
 
 /* demo banner, footnotes, folio */
 .banner{border:.05em solid var(--warn);color:var(--warn);padding:.5em .8em;margin-bottom:1.8rem;font-size:.9rem;display:flex;gap:.8em;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
@@ -144,7 +169,8 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
 .fn{font-size:.75em;line-height:0;vertical-align:super}
 .footnotes sup{font-size:.8em;line-height:1;vertical-align:baseline;position:relative;top:-.3em}
 .tail{margin-top:1.4rem;text-align:center;text-indent:0;font-size:.92rem}
-.folio{text-align:center;margin-top:2.6rem}
+.credit{text-align:center;text-indent:0;margin-top:2.6rem;font-size:.92rem;hyphens:manual;line-height:1.7}
+.folio{text-align:center;margin-top:2rem}
 
 @media (max-width:600px){
   .head{display:none}
@@ -157,31 +183,39 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
   .maketitle h1{font-size:1.5rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .bar,.pct,.row{transition:none}
+  .bar,.pct,.row,.switch .knob{transition:none}
   html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
+<div class="controls">
+  <span class="lang" role="group" aria-label="Language">
+    <button class="link" type="button" id="lang-en" lang="en">English</button><span aria-hidden="true">·</span><button class="link" type="button" id="lang-zh" lang="zh-Hant">中文</button>
+  </span>
+  <label class="theme" for="theme-switch"><span id="t-dark">Dark</span>
+    <button type="button" role="switch" aria-checked="false" id="theme-switch" class="switch"><span class="knob"></span></button>
+  </label>
+</div>
 <main>
   <div class="banner" id="demo-banner" hidden>
-    <span>Sample mode: the counts below are randomly generated, not real responses.</span>
-    <button class="link" type="button" id="demo-off">Turn off sample data</button>
+    <span id="t-banner"></span>
+    <button class="link" type="button" id="demo-off"></button>
   </div>
 
   <header class="maketitle">
-    <h1><span data-fmt="A Survey of $\LaTeX$ Math Typesetting Habits">A Survey of LaTeX Math Typesetting Habits</span></h1>
+    <h1 id="t-title">A Survey of LaTeX Math Typesetting Habits</h1>
     <p id="authors">You and other respondents</p>
     <p id="today"></p>
   </header>
 
   <section class="abstract" aria-labelledby="abs-h">
     <h2 id="abs-h">Abstract</h2>
-    <p class="noindent" data-fmt="The same mathematical symbol rarely leaves two people's keyboards as the same $\LaTeX$. This survey collects {N} places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you actually type. Once you answer, the table shows how everyone answered.">The same mathematical symbol rarely leaves two people's keyboards as the same LaTeX. This survey collects several dozen places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you actually type. Once you answer, the table shows how everyone answered.</p>
-    <p>Your choices are applied at once to the later tables, to the specimen at the end, and to a preamble you can paste into your own document. Answers are anonymous<span class="fn">1</span>, and the counts update live as others respond<span class="fn">2</span>.</p>
+    <p class="noindent" id="t-abs1">The same mathematical symbol rarely leaves two people's keyboards as the same LaTeX. This survey collects several dozen places where habits diverge. Each question is a table listing a few ways to typeset one thing. Pick the one you actually type; once you answer, the table shows how everyone answered.</p>
+    <p id="t-abs2"></p>
   </section>
 
-  <label class="showall" for="show-all"><input type="checkbox" id="show-all"> Show the counts before I answer</label>
+  <label class="showall" for="show-all"><input type="checkbox" id="show-all"> <span id="t-showall">Show the counts before I answer</span></label>
 
   <nav class="toc" aria-labelledby="toc-h">
     <h2 class="sec" id="toc-h">Contents</h2>
@@ -191,12 +225,12 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
   <div id="doc"></div>
 
   <section id="sec-results">
-    <h2 class="sec"><span class="no" id="no-results"></span><span>You and everyone else</span></h2>
+    <h2 class="sec"><span class="no" id="no-results"></span><span id="t-results"></span></h2>
     <p id="results-text" class="noindent"></p>
     <div class="q">
       <div class="scroll">
         <table class="bt" id="summary">
-          <thead><tr><th scope="col">Question</th><th scope="col">Yours</th><th scope="col">Most common</th><th scope="col">Same as you</th></tr></thead>
+          <thead><tr><th scope="col"></th><th scope="col"></th><th scope="col"></th><th scope="col"></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -205,25 +239,28 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
   </section>
 
   <section id="sec-specimen">
-    <h2 class="sec"><span class="no" id="no-specimen"></span><span>Specimen</span></h2>
-    <p class="noindent">The passage below has no mathematical importance. It uses about half of the questions at once and is typeset according to your answers. Questions you have not answered yet use the first option in their table.</p>
+    <h2 class="sec"><span class="no" id="no-specimen"></span><span id="t-specimen"></span></h2>
+    <p class="noindent" id="t-spec-intro"></p>
     <div id="specimen"></div>
   </section>
 
   <section id="sec-preamble">
-    <h2 class="sec"><span class="no">A</span><span>Your preamble</span></h2>
-    <p class="noindent">Your answers as macros. To change a convention later, change its definition here.</p>
+    <h2 class="sec"><span class="no">A</span><span id="t-preamble"></span></h2>
+    <p class="noindent" id="t-pre-intro"></p>
     <div class="verb">
-      <button class="link copy" type="button" id="copy">Copy</button>
+      <button class="link copy" type="button" id="copy"></button>
       <pre id="preamble" tabindex="0"></pre>
     </div>
-    <p class="tail"><button class="link" type="button" id="reset">Clear my answers</button></p>
+    <p class="tail"><button class="link" type="button" id="reset"></button></p>
   </section>
 
   <footer class="footnotes">
-    <p><sup>1</sup><span>Each response stores only the option chosen for each question, together with an anonymous identifier that carries no name.</span></p>
-    <p><sup>2</sup><span><span id="status">Connecting to the shared counts.</span> <button class="link" type="button" id="demo-on">See what it looks like with sample data</button></span></p>
+    <p><sup>1</sup><span id="t-fn1"></span></p>
+    <p><sup>2</sup><span><span id="status"></span> <button class="link" type="button" id="demo-on"></button></span></p>
   </footer>
+
+  <p class="credit"><span id="t-credit">Made with paws 🐾 by Akizumi 🦊</span><br>
+    <a href="https://github.com/AkizumiFox" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true"> · </span><a href="https://aaronlin1229.github.io/" target="_blank" rel="noopener" id="t-website">Personal Website</a></p>
   <div class="folio" aria-hidden="true">1</div>
 </main>
 
@@ -628,13 +665,233 @@ var Q = [
    {id:'black', name:'Filled square', tpl:'\\blacksquare', w:28},
    {id:'qed', name:'Latin abbreviation', tpl:'\\text{Q.E.D.}', show:'Q.E.D.', w:10}]}
 ];
+/* ---------- languages ---------- */
+// Traditional Chinese for the question data: id -> [title, caption, lead, {optionId: name}]
+var ZH = {
+ secs: ['字母與字型','集合與邏輯','微積分與分析','線性代數','機率','讀者看不到的習慣','證明的最後一個字'],
+ q: {
+  vec: ['向量','向量的寫法','向量和純量要不要在字型上區分，是最常見的分歧。',
+        {mathbf:'粗正體', bm:'粗斜體', arrow:'箭頭', plain:'不特別標示', ul:'底線'}],
+  mat: ['矩陣','矩陣的寫法','矩陣通常已經是大寫字母了，還需要加粗嗎？',
+        {plain:'斜體大寫', mathbf:'粗正體', bm:'粗斜體'}],
+  sets: ['數集','實數集的寫法','黑板粗體原本是在黑板上模仿印刷粗體的寫法，後來反而成了主流，不過兩種在印刷品裡都還看得到。',
+        {bb:'黑板粗體', bf:'粗體', stack:'疊字'}],
+  eps: ['epsilon','epsilon 的字形','同一個希臘字母有兩種字形：`\\epsilon` 和 `\\varepsilon`。',
+        {plain:'預設字形', 'var':'變體字形'}],
+  phi: ['phi','phi 的字形','另一個有兩種字形的字母。',
+        {plain:'預設字形', 'var':'變體字形'}],
+  wordsub: ['文字下標','以單字當下標','下標是一個單字而不是索引的時候。直接打的話，每個字母會被當成變數相乘來排。',
+        {rm:'正體，數學羅馬體', text:'正體，文字模式', it:'直接打，斜體'}],
+  opname: ['運算子名稱','沒有內建指令的運算子','名稱沒有內建指令的運算子。宣告成運算子的話，間距也會和 `\\sin` 一樣。',
+        {op:'宣告成運算子', rm:'數學羅馬體', text:'文字模式', it:'直接打字母'}],
+  bigO: ['Big O','Big-O 記號','漸近記號裡的那個 O。',
+        {it:'斜體', cal:'書寫體', rm:'正體'}],
+  subset: ['子集','子集（可以相等）','要表示「$A$ 是 $B$ 的子集，而且兩者可以相等」，你用哪一個符號？',
+        {subseteq:'底下加一條線', subset:'不加線'}],
+  psubset: ['真子集','真子集','那麼「是子集，而且不相等」呢？',
+        {subsetneq:'底線上劃一撇', subset:'不加線', subsetneqq:'兩條底線上劃一撇'}],
+  empty: ['空集合','空集合','空集合有兩個長得不太一樣的符號，也有人乾脆不用符號。',
+        {emptyset:'瘦長的零加斜線', varnothing:'圓形加斜線', braces:'空的大括號'}],
+  setb: ['集合建構式','集合建構式的分隔符號','集合建構式中間的分隔符號。直接打 `|` 的話，兩側不會有間距。',
+        {mid:'直線，兩側有間距', colon:'冒號', bar:'直線，沒有間距'}],
+  minus: ['差集','差集','差集。`\\backslash` 排出來的斜線和 `\\setminus` 一樣，但是兩側沒有間距。',
+        {setminus:'斜線，兩側有間距', minus:'減號', backslash:'斜線，沒有間距'}],
+  compl: ['補集','補集的寫法','一個集合的補集。',
+        {c:'斜體上標 c', bar:'上劃線', sf:'無襯線上標 c', cmd:'專用符號 \\complement', prime:'一撇'}],
+  interval: ['開區間','開區間','開區間。方括號朝外的寫法是法文教科書的慣例。',
+        {paren:'圓括號', rev:'朝外的方括號'}],
+  def: ['定義為','「定義為」的寫法','「定義為」大概是寫法最分歧的一個關係符號。',
+        {colon:'冒號加等號', coloneqq:'冒號垂直置中', triangleq:'等號上加三角形', eq:'只用等號', overset:'等號上加 def', equiv:'恆等號'}],
+  map: ['映射','映射宣告的冒號','宣告映射時的冒號。兩種寫法排出來的間距不同。',
+        {colon:'直接打冒號', cmd:'用 \\colon 指令'}],
+  implies: ['蘊含','蘊含','蘊含。`\\implies` 是長的雙線箭頭，兩側還會多留空白。',
+        {'short':'短的雙線箭頭', 'long':'長的雙線箭頭', single:'單線箭頭'}],
+  quant: ['量詞','量詞後面的標點','量詞的變數和後面的敘述之間，要放什麼？',
+        {comma:'逗號', space:'只留空白', colon:'冒號', paren:'加括號', period:'句點'}],
+  d: ['微分的 d','積分裡的 d','積分裡的 d 有兩件事可以選：要不要用正體，前面要不要加一個細空格 `\\,`。',
+        {it:'斜體，不加空格', 'it-sp':'斜體，加細空格', 'rm-sp':'正體，加細空格', rm:'正體，不加空格'}],
+  partial: ['偏微分','偏微分的寫法','可以自由選擇的時候，偏微分怎麼寫？',
+        {frac:'分式', op:'帶下標的算子', sub:'下標'}],
+  e: ['e 與 i','自然底數與虛數單位','自然底數和虛數單位是常數而不是變數，所以 ISO 80000-2 規定它們用正體；多數數學文獻仍然用斜體。',
+        {it:'斜體', rm:'正體', exp:'寫成 exp'}],
+  ln: ['自然對數','自然對數','$x$ 的自然對數。',
+        {ln:'兩個字母', log:'三個字母'}],
+  leq: ['小於等於','小於等於','小於等於。底線是斜的那一種在俄文和法文的教科書裡很常見。',
+        {le:'底線是水平的', slant:'底線是斜的'}],
+  dots: ['省略號','逗號之間的省略號','逗號之間的省略號，要放在基線上還是垂直置中？',
+        {ldots:'在基線上', cdots:'垂直置中', periods:'直接打三個句點'}],
+  abs: ['絕對值','絕對值的直線','絕對值的直線。直接打 `|` 的話，TeX 分不出哪一條是開頭、哪一條是結尾，所以緊接在後面的負號會被排成減號的間距。',
+        {bar:'直接打直線', lvert:'左、右直線指令', left:'自動調整大小', macro:'成對定界符巨集'}],
+  fracin: ['行內分數','行內的分數','寫在一行文字裡的分數。',
+        {frac:'上下疊，小字', slash:'斜線', dfrac:'上下疊，原尺寸'}],
+  delim: ['高括號','包住高運算式的括號','包住比較高的東西的括號。',
+        {auto:'自動調整大小', manual:'手動指定大小', none:'不調整'}],
+  punct: ['展示公式的標點','展示公式後面的標點','展示公式是句子的一部分。句子的標點要不要跟著放進去？',
+        {yes:'加上句點', no:'不加'}],
+  transp: ['轉置','矩陣轉置的寫法','轉置的上標大概是寫法最多的一個記號。表裡的矩陣會跟著你在{T:mat} 的選擇改變。',
+        {T:'斜體大寫 T', top:'內建的 \\top', sf:'無襯線正體 T', rm:'羅馬正體 T', prime:'一撇', intercal:'專用符號 \\intercal', t:'斜體小寫 t', pre:'寫在左上角'}],
+  herm: ['共軛轉置','矩陣共軛轉置的寫法','元素是複數時要用的共軛轉置。',
+        {star:'星號', dagger:'短劍號', H:'斜體 H', sf:'無襯線 H'}],
+  bracket: ['矩陣括號','矩陣的括號','矩陣用圓括號還是方括號？',
+        {p:'圓括號', b:'方括號'}],
+  ip: ['內積','內積的寫法','兩個向量的內積。直接打 `<` 和 `>` 排出來的是不等號，形狀和間距都和角括號不同。',
+        {angle:'角括號', transp:'寫成轉置相乘', cdot:'一個點', lt:'不等號', paren:'圓括號'}],
+  norm: ['範數','向量範數的寫法','向量的範數。連打兩條直線的話，會被排成兩條各自獨立的絕對值直線。',
+        {cmd:'雙直線指令', bars:'連打兩條直線', lvert:'左、右雙直線指令'}],
+  conj: ['複數共軛','複數共軛的寫法','複數共軛。`\\bar` 的寬度固定，`\\overline` 會隨內容伸長。',
+        {bar:'短橫線', overline:'會伸長的上劃線', star:'星號'}],
+  E: ['期望值','期望值的寫法','期望值的那個 E。',
+        {bb:'黑板粗體', it:'斜體', rm:'正體', bf:'粗體'}],
+  P: ['機率','事件機率的寫法','機率的那個 P。',
+        {bb:'黑板粗體', it:'斜體', Pr:'用 \\Pr 運算子', rm:'正體'}],
+  normal: ['常態分布','常態分布的寫法','常態分布用哪一種 N？',
+        {cal:'書寫體', it:'斜體', rm:'正體'}],
+  inl: ['行內數學','行內數學的定界符','這一節的差別只存在於原始碼：同一張表裡的每個選項，排出來完全一樣。先從行內數學開始。',
+        {dollar:'錢字號', paren:'反斜線加圓括號'}],
+  disp: ['展示數學','無編號展示數學的定界符','沒有編號的展示數學。兩個錢字號是 plain TeX 的寫法，LaTeX 的指南一般不建議使用。',
+        {bracket:'反斜線加方括號', dollars:'兩個錢字號', equation:'加星號的 equation', align:'加星號的 align'}],
+  args: ['大括號','單一記號引數的大括號','引數只有一個記號的時候，可以不加大括號。',
+        {braces:'一律加大括號', none:'不加', spaces:'用空格隔開'}],
+  arrow: ['箭頭的名字','右箭頭的指令名稱','同一個箭頭有兩個名字。',
+        {to:'短的名字', rightarrow:'長的名字'}],
+  qed: ['證畢','證明結束的記號','最後一題：證明寫完之後，你用什麼收尾？',
+        {square:'空心方塊', black:'實心方塊', qed:'拉丁文縮寫'}]
+ }
+};
+
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// Interface strings. A value may be a function of its arguments.
+var L = {
+ en: {
+  docTitle: 'LaTeX Math Typesetting Habits',
+  title: 'A Survey of $\\LaTeX$ Math Typesetting Habits',
+  authorsPending: 'You and other respondents',
+  authorsOnly: 'You (the only respondent so far)',
+  authorsN: function(n){ return 'You and ' + n + ' other respondent' + (n === 1 ? '' : 's'); },
+  date: function(d){ return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); },
+  abstractH: 'Abstract',
+  abs1: function(n){ return 'The same mathematical symbol rarely leaves two people’s keyboards as the same $\\LaTeX$. This survey collects ' + n + ' places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you actually type. Once you answer, the table shows how everyone answered.'; },
+  abs2: 'Your choices are applied at once to the later tables, to the specimen at the end, and to a preamble you can paste into your own document. Answers are anonymous{1}, and the counts update live as others respond{2}.',
+  showAll: 'Show the counts before I answer',
+  contents: 'Contents',
+  head: ['Method', 'Glyph', 'Code', 'Share'],
+  table: function(n, cap){ return 'Table ' + n + ': ' + cap; },
+  tableRef: function(n){ return 'Table ' + n; },
+  nResp: function(n){ return ' (<i>n</i> = ' + n + ')'; },
+  secResults: 'You and everyone else',
+  secSpecimen: 'Specimen',
+  secPreamble: 'Your preamble',
+  sumHead: ['Question', 'Yours', 'Most common', 'Same as you'],
+  sumCap: 'Your choices next to the most common ones',
+  resNone: 'You have not answered anything yet. Answer any question and a comparison with the other respondents will appear here.',
+  resAlone: function(k, N, t){ return 'You answered ' + k + ' of ' + N + ' questions. Nobody else has responded yet, so there is nothing to compare with; Table ' + t + ' fills in as others answer.'; },
+  resMain: function(k, N, same, avg){ return 'You answered ' + k + ' of ' + N + ' questions, and on ' + same + ' of them you picked the most common option. On average, ' + avg + ' of the other respondents made the same choice as you.'; },
+  resHiLo: function(hn, ht, hp, ln, lt, lp){ return ' Your most mainstream choice is in Table ' + hn + ' (' + ht + ', ' + hp + '); your rarest is in Table ' + ln + ' (' + lt + ', ' + lp + ').'; },
+  resSubset: function(a, b){ return ' Also, you picked the same symbol in Tables ' + a + ' and ' + b + ', so your $\\subset$ means both subset and proper subset, and readers have to tell from context.'; },
+  specIntro: 'The passage below has no mathematical importance. It uses about half of the questions at once and is typeset according to your answers. Questions you have not answered yet use the first option in their table.',
+  spDef: 'Definition 1.', spThm: 'Theorem 1.', spProof: 'Proof.', spLeft: 'Left to the reader.',
+  spDefBody: function(A, e, S){ return 'Let $$' + A + '$$ be positive definite. For $' + e + ' > 0$, define $$' + S + '.$$'; },
+  spThmBody: function(e){ return 'For every $' + e + ' > 0$ the following hold.'; },
+  sp1: function(a, b, c){ return '$' + a + '$; that is, $' + b + '$ and $' + c + '$.'; },
+  sp2: function(a, b){ return 'If $' + a + '$, then $' + b + '$.'; },
+  sp3: function(a, b, c){ return 'If $' + a + '$ is bounded and measurable and $' + b + '$, then $$' + c + '.$$'; },
+  sp4: function(X, a){ return 'With $' + X + '$ as in (iii), $' + a + '$.'; },
+  preIntro: 'Your answers as macros. To change a convention later, change its definition here.',
+  copy: 'Copy', copied: 'Copied', selected: 'Selected. Press Ctrl/⌘ + C',
+  reset: 'Clear my answers', resetConfirm: 'Clear everything? Click again to confirm',
+  preNone: '% No macros yet. Answer a few questions and the matching definitions appear here.',
+  preGen: '% Generated from your answers to the LaTeX math typesetting survey',
+  preConv: '% Conventions not captured by a macro',
+  preNote: function(t, c){ return '% ' + t + ': ' + c; },
+  fn1: 'Each response stores only the option chosen for each question, together with an anonymous identifier that carries no name.',
+  stDemo: 'Sample mode is on; the counts are randomly generated, not real responses.',
+  stConnecting: 'Connecting to the shared counts.',
+  stSlow: 'The shared counts have not answered yet, so the numbers shown may be out of date.',
+  stLocal: 'The shared counts cannot be reached here, so only your own choices are shown. Your answers are still kept on this device.',
+  stReadonly: 'You can see everyone’s counts, but your access level cannot write, so your answers stay on this device and are not counted.',
+  stLive: 'Connected. Your answers are included in the counts.',
+  demoOn: 'See what it looks like with sample data',
+  banner: 'Sample mode: the counts below are randomly generated, not real responses.',
+  demoOff: 'Turn off sample data',
+  dark: 'Dark',
+  credit: 'Made with paws 🐾 by Akizumi 🦊',
+  website: 'Personal Website'
+ },
+ zh: {
+  docTitle: 'LaTeX 數學排版習慣調查',
+  title: '$\\LaTeX$ 數學排版習慣調查',
+  authorsPending: '你，以及其他作答者',
+  authorsOnly: '你（目前唯一的作答者）',
+  authorsN: function(n){ return '你，以及其他 ' + n + ' 位作答者'; },
+  date: function(d){ return d.getFullYear() + ' 年 ' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日'; },
+  abstractH: '摘要',
+  abs1: function(n){ return '同一個數學符號，每個人打出來的 $\\LaTeX$ 往往不一樣。這份問卷整理了 ' + n + ' 個常見的分歧點：每一題是一張表，列出幾種寫法的名稱、排出來的樣子和原始碼，請選你平常實際在用的那一種。選完之後，該題會顯示所有作答者的分布。'; },
+  abs2: '你的選擇也會立刻套用到後面的表格、文末的樣張，以及一份可以直接貼進文件的 preamble。作答是匿名的{1}，統計會隨著其他人作答即時更新{2}。',
+  showAll: '不作答也顯示統計',
+  contents: '目錄',
+  head: ['寫法', '字樣', '原始碼', '比例'],
+  table: function(n, cap){ return '表 ' + n + '：' + cap; },
+  tableRef: function(n){ return '表 ' + n; },
+  nResp: function(n){ return '（<i>n</i> = ' + n + '）'; },
+  secResults: '你和其他人',
+  secSpecimen: '樣張',
+  secPreamble: '你的 preamble',
+  sumHead: ['題目', '你的寫法', '最多人選', '和你相同'],
+  sumCap: '你的選擇與目前最多人選的寫法',
+  resNone: '你還沒有作答。回答任何一題之後，這裡會出現你和其他人的比較。',
+  resAlone: function(k, N, t){ return '你回答了 ' + k + ' / ' + N + ' 題。目前還沒有其他人的作答可以比較，等有人填了之後，表 ' + t + ' 會自動更新。'; },
+  resMain: function(k, N, same, avg){ return '你回答了 ' + k + ' / ' + N + ' 題，其中 ' + same + ' 題和最多人選的寫法一樣。平均來說，每一題有 ' + avg + ' 的其他作答者和你選得相同。'; },
+  resHiLo: function(hn, ht, hp, ln, lt, lp){ return '你最主流的選擇在表 ' + hn + '（' + ht + '，' + hp + '），最少見的在表 ' + ln + '（' + lt + '，' + lp + '）。'; },
+  resSubset: function(a, b){ return '另外，你在表 ' + a + ' 和表 ' + b + ' 選了同一個符號，所以你的 $\\subset$ 同時表示子集與真子集，讀者得靠上下文判斷。'; },
+  specIntro: '下面這段文字在數學上沒有什麼重要性，只是一次用上大約一半的題目，並依照你的選擇排版。還沒回答的題目先用表中的第一種寫法。',
+  spDef: '定義 1.', spThm: '定理 1.', spProof: '證明.', spLeft: '留給讀者。',
+  spDefBody: function(A, e, S){ return '設 $$' + A + '$$ 為正定矩陣。對 $' + e + ' > 0$，定義 $$' + S + '.$$'; },
+  spThmBody: function(e){ return '對任意 $' + e + ' > 0$，下列敘述成立。'; },
+  sp1: function(a, b, c){ return '$' + a + '$，也就是說 $' + b + '$ 而且 $' + c + '$。'; },
+  sp2: function(a, b){ return '若 $' + a + '$，則 $' + b + '$。'; },
+  sp3: function(a, b, c){ return '若 $' + a + '$ 有界可測，且 $' + b + '$，則 $$' + c + '.$$'; },
+  sp4: function(X, a){ return '沿用 (iii) 的 $' + X + '$，則 $' + a + '$。'; },
+  preIntro: '把你的答案寫成巨集。之後想換寫法，只要改這裡的定義。',
+  copy: '複製', copied: '已複製', selected: '已選取，請按 Ctrl/⌘ + C',
+  reset: '清除我的作答', resetConfirm: '確定要清除嗎？再按一次',
+  preNone: '% 還沒有巨集。回答幾題之後，這裡會出現對應的定義。',
+  preGen: '% 由「LaTeX 數學排版習慣調查」依照你的答案產生',
+  preConv: '% 沒有寫成巨集的約定',
+  preNote: function(t, c){ return '% ' + t + '：' + c; },
+  fn1: '每份作答只會存下各題的選項代號，以及一組不含姓名的匿名識別碼。',
+  stDemo: '示範模式開啟中，統計是隨機產生的假資料。',
+  stConnecting: '正在連線到共享統計。',
+  stSlow: '共享統計還沒有回應，現在看到的數字可能不是最新的。',
+  stLocal: '這個環境連不到共享統計，所以只會顯示你自己的選擇；答案仍然存在這台裝置上。',
+  stReadonly: '你可以看到大家的統計，但是你目前的權限不能寫入，所以你的答案只存在這台裝置上，不會計入統計。',
+  stLive: '已連線，你的答案會計入統計。',
+  demoOn: '用示範資料看看有人作答後的樣子',
+  banner: '示範模式：下面的統計是隨機產生的假資料，不是真實作答。',
+  demoOff: '關閉示範資料',
+  dark: '深色',
+  credit: '由 Akizumi 🦊 用肉球 🐾 製作',
+  website: '個人網站'
+ }
+};
+var LANG = 'en';
+function tx(key){
+  var v = L[LANG][key]; if(v === undefined) v = L.en[key];
+  return typeof v === 'function' ? v.apply(null, Array.prototype.slice.call(arguments, 1)) : v;
+}
+function qTitle(q){ return LANG === 'zh' ? ZH.q[q.id][0] : q.title; }
+function qCap(q){ return LANG === 'zh' ? ZH.q[q.id][1] : q.cap; }
+function qLead(q){ return LANG === 'zh' ? ZH.q[q.id][2] : q.lead; }
+function oName(q, o){ return LANG === 'zh' ? (ZH.q[q.id][3][o.id] || o.name) : o.name; }
+function secName(i){ return LANG === 'zh' ? ZH.secs[i] : SECS[i]; }
+
 var QBY = {};
 Q.forEach(function(q, i){ q.num = i+1; q.by = {}; q.opts.forEach(function(o){ q.by[o.id] = o; }); QBY[q.id] = q; });
 
 /* ---------- state ---------- */
-var LS_KEY = 'latex-habits-v1';
+var LS_KEY = 'latex-habits-v1', LANG_KEY = 'latex-habits-lang', THEME_KEY = 'latex-habits-theme';
 var answers = {};          // {questionId: optionId}
-var live = [];             // other people's answers, from the shared database
+var live = [];             // other people's answers, from an artifact's database
 var demo = null;           // generated sample answers, only in sample mode
 var demoOn = false;
 var showAll = false;
@@ -648,9 +905,10 @@ function validAnswers(a){
   Q.forEach(function(q){ var v = a[q.id]; if(typeof v === 'string' && q.by[v]) out[q.id] = v; });
   return out;
 }
-try{ answers = validAnswers(JSON.parse(localStorage.getItem(LS_KEY) || '{}')); }catch(e){ answers = {}; }
-function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(answers)); }catch(e){} }
-
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+try{ answers = validAnswers(JSON.parse(lsGet(LS_KEY) || '{}')); }catch(e){ answers = {}; }
+function saveLocal(){ lsSet(LS_KEY, JSON.stringify(answers)); }
 function chosen(qid){ var v = answers[qid]; return v ? QBY[qid].by[v] : null; }
 
 /* ---------- style object: your answers as functions ---------- */
@@ -661,6 +919,7 @@ function sty(){
   s.M = function(x){ return apply(o('mat'), s, x); };
   s.S = function(x){ return apply(o('sets'), s, x); };
   s.eps = o('eps').tpl; s.phi = o('phi').tpl; s.empty = o('empty').tpl; s.E = o('E').tpl; s.qed = o('qed').tpl;
+  s.P = o('P').tpl; s.normal = o('normal').tpl;
   s.sub = function(a,b){ return apply(o('subset'), s, a, b); };
   s.psub = function(a,b){ return apply(o('psubset'), s, a, b); };
   s.set = function(a,b){ return apply(o('setb'), s, a, b); };
@@ -676,7 +935,6 @@ function sty(){
   s.ip = function(a,b){ return apply(o('ip'), s, a, b); };
   s.norm = function(x){ return apply(o('norm'), s, x); };
   s.all = function(x,st){ return apply(o('quant'), s, x, st); };
-  s.P = o('P').tpl; s.normal = o('normal').tpl;
   return s;
 }
 
@@ -708,24 +966,27 @@ function topOption(q, T){
   return best;
 }
 
-/* ---------- build the document once ---------- */
+/* ---------- build the document (again on every language change) ---------- */
 function build(){
   var doc = $('doc'), toc = $('toc');
-  SECS.forEach(function(name, si){
+  doc.textContent = ''; toc.textContent = ''; rows = {}; boxes = {};
+  SECS.forEach(function(_, si){
     var sec = el('section'); sec.id = 'sec-' + (si+1);
-    var h = el('h2', 'sec'); h.innerHTML = '<span class="no">'+(si+1)+'</span><span>'+esc(name)+'</span>';
+    var h = el('h2', 'sec'); h.innerHTML = '<span class="no">'+(si+1)+'</span><span>'+esc(secName(si))+'</span>';
     sec.appendChild(h);
     Q.filter(function(q){ return q.sec === si; }).forEach(function(q){
-      var p = el('p', 'lead', fmt(q.lead.replace(/\{T:(\w+)\}/g, function(_, id){ return 'Table ' + QBY[id].num; }))); sec.appendChild(p);
+      var lead = qLead(q).replace(/\{T:(\w+)\}/g, function(_, id){ return tx('tableRef', QBY[id].num); });
+      sec.appendChild(el('p', 'lead', fmt(lead)));
       var wrap = el('div', 'q'); wrap.id = 'q-' + q.id;
       var tbl = el('div', 'tbl'); tbl.setAttribute('role', 'radiogroup'); tbl.setAttribute('aria-labelledby', 'cap-' + q.id);
-      tbl.appendChild(el('div', 'head', '<span></span><span>Method</span><span class="h-glyph">Glyph</span><span>Code</span><span class="h-pct">Share</span>'));
+      var hd = tx('head');
+      tbl.appendChild(el('div', 'head', '<span></span><span>'+esc(hd[0])+'</span><span class="h-glyph">'+esc(hd[1])+'</span><span>'+esc(hd[2])+'</span><span class="h-pct">'+esc(hd[3])+'</span>'));
       rows[q.id] = {};
       q.opts.forEach(function(o){
         var row = el('label', 'row'); row.htmlFor = 'in-'+q.id+'-'+o.id;
         var input = el('input'); input.type = 'radio'; input.name = 'q-'+q.id; input.id = 'in-'+q.id+'-'+o.id; input.value = o.id;
         input.dataset.q = q.id;
-        var mark = el('span', 'mark'), name = el('span', 'name', esc(o.name)), glyph = el('span', 'glyph'),
+        var mark = el('span', 'mark'), name = el('span', 'name', esc(oName(q, o))), glyph = el('span', 'glyph'),
             code = el('span', 'code'), pct = el('span', 'pct'), bar = el('span', 'bar');
         row.appendChild(input); row.appendChild(mark); row.appendChild(name); row.appendChild(glyph);
         row.appendChild(code); row.appendChild(pct); row.appendChild(bar);
@@ -738,28 +999,20 @@ function build(){
       sec.appendChild(wrap);
     });
     doc.appendChild(sec);
-    toc.appendChild(tocItem(si+1, name, 'sec-'+(si+1), si));
+    toc.appendChild(tocItem(si+1, secName(si), 'sec-'+(si+1), si));
   });
-  toc.appendChild(tocItem(SECS.length+1, 'You and everyone else', 'sec-results', null));
-  toc.appendChild(tocItem(SECS.length+2, 'Specimen', 'sec-specimen', null));
-  $('no-results').textContent = SECS.length+1; $('no-specimen').textContent = SECS.length+2;
-  $('cap-summary').textContent = 'Table ' + (Q.length+1) + ': Your choices next to the most common ones';
-  toc.appendChild(tocItem('A', 'Your preamble', 'sec-preamble', null));
+  toc.appendChild(tocItem(SECS.length+1, tx('secResults'), 'sec-results', null));
+  toc.appendChild(tocItem(SECS.length+2, tx('secSpecimen'), 'sec-specimen', null));
+  toc.appendChild(tocItem('A', tx('secPreamble'), 'sec-preamble', null));
 
   // summary table rows
-  var tb = $('summary').querySelector('tbody');
+  var tb = $('summary').querySelector('tbody'); tb.textContent = '';
   Q.forEach(function(q){
     var tr = el('tr'); tr.id = 'sum-' + q.id;
-    tr.innerHTML = '<td>'+esc(q.title)+'</td><td></td><td></td><td></td>';
+    tr.innerHTML = '<td>'+esc(qTitle(q))+'</td><td></td><td></td><td></td>';
     tb.appendChild(tr);
   });
-
-  doc.addEventListener('change', function(ev){
-    var inp = ev.target;
-    if(!inp || inp.type !== 'radio' || !inp.dataset.q) return;
-    answers[inp.dataset.q] = inp.value;
-    saveLocal(); scheduleSave(); refresh();
-  });
+  applyStatic();
 }
 function tocItem(no, name, target, si){
   var li = el('li'); if(si === null) li.className = 'sub';
@@ -776,6 +1029,36 @@ function tocItem(no, name, target, si){
     li.id = 'toc-li-' + si;
   }
   return li;
+}
+// Everything that is plain interface text in the current language.
+function applyStatic(){
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : 'en';
+  document.title = tx('docTitle');
+  $('t-title').innerHTML = fmt(tx('title'));
+  $('today').textContent = tx('date', new Date());
+  $('abs-h').textContent = tx('abstractH');
+  $('t-abs1').innerHTML = fmt(tx('abs1', Q.length));
+  $('t-abs2').innerHTML = esc(tx('abs2')).replace('{1}', '<span class="fn">1</span>').replace('{2}', '<span class="fn">2</span>');
+  $('t-showall').textContent = tx('showAll');
+  $('toc-h').textContent = tx('contents');
+  $('no-results').textContent = SECS.length+1; $('t-results').textContent = tx('secResults');
+  $('no-specimen').textContent = SECS.length+2; $('t-specimen').textContent = tx('secSpecimen');
+  $('t-preamble').textContent = tx('secPreamble');
+  var th = $('summary').querySelectorAll('th'), sh = tx('sumHead');
+  for(var i = 0; i < th.length; i++) th[i].textContent = sh[i];
+  $('cap-summary').textContent = tx('table', Q.length+1, tx('sumCap'));
+  $('t-spec-intro').textContent = tx('specIntro');
+  $('t-pre-intro').textContent = tx('preIntro');
+  $('copy').textContent = tx('copy');
+  $('reset').textContent = tx('reset');
+  $('t-fn1').textContent = tx('fn1');
+  $('demo-on').textContent = tx('demoOn');
+  $('t-banner').textContent = tx('banner');
+  $('demo-off').textContent = tx('demoOff');
+  $('t-dark').textContent = tx('dark');
+  $('t-credit').textContent = tx('credit');
+  $('t-website').textContent = tx('website');
+  $('lang-en').setAttribute('aria-pressed', LANG === 'en'); $('lang-zh').setAttribute('aria-pressed', LANG === 'zh');
 }
 function setHTML(node, key, html){ if(node._k !== key){ node._k = key; node.innerHTML = html; } }
 function pc(x){ return Math.round(x*100) + '%'; }
@@ -799,7 +1082,7 @@ function refresh(){
       r.row.style.setProperty('--p', reveal ? share.toFixed(4) : '0');
       r.pct.textContent = reveal && n ? pc(share) : '';
     });
-    boxes[q.id].cap.innerHTML = 'Table ' + q.num + ': ' + esc(q.cap) + (reveal ? ' <span class="n">(<i>n</i> = ' + n + ')</span>' : '');
+    boxes[q.id].cap.innerHTML = esc(tx('table', q.num, qCap(q))) + (reveal ? '<span class="n">' + tx('nResp', n) + '</span>' : '');
   });
 
   // table of contents: answered / total per section
@@ -812,9 +1095,9 @@ function refresh(){
 
   // author line
   var a = $('authors');
-  if(store.state === 'connecting' && !demoOn) a.textContent = 'You and other respondents';
-  else if(nOthers === 0) a.textContent = 'You (the only respondent so far)';
-  else a.textContent = 'You and ' + nOthers + ' other respondent' + (nOthers === 1 ? '' : 's');
+  if(store.state === 'connecting' && !demoOn) a.textContent = tx('authorsPending');
+  else if(nOthers === 0) a.textContent = tx('authorsOnly');
+  else a.textContent = tx('authorsN', nOthers);
 
   renderResults(s, Toth);
   renderSpecimen(s);
@@ -845,23 +1128,21 @@ function renderResults(s, Toth){
 
   var out;
   if(!answered.length){
-    out = 'You have not answered anything yet. Answer any question and a comparison with the other respondents will appear here.';
+    out = tx('resNone');
   } else if(!comp.length){
-    out = 'You answered ' + answered.length + ' of ' + Q.length + ' questions. Nobody else has responded yet, so there is nothing to compare with; Table ' + (Q.length+1) + ' fills in as others answer.';
+    out = tx('resAlone', answered.length, Q.length, Q.length+1);
   } else {
     var avg = comp.reduce(function(a, c){ return a + c.share; }, 0) / comp.length;
     var hi = comp.reduce(function(a, c){ return c.share > a.share ? c : a; });
     var lo = comp.reduce(function(a, c){ return c.share < a.share ? c : a; });
     var same = comp.filter(function(c){ var tp = topOption(c.q, Toth); return tp && tp.id === answers[c.q.id]; }).length;
-    out = 'You answered ' + answered.length + ' of ' + Q.length + ' questions, and on ' + same + ' of them you picked the most common option. On average, '
-      + pc(avg) + ' of the other respondents made the same choice as you.';
+    out = tx('resMain', answered.length, Q.length, same, pc(avg));
     if(comp.length > 1 && hi.q !== lo.q){
-      out += ' Your most mainstream choice is in Table ' + hi.q.num + ' (' + hi.q.title + ', ' + pc(hi.share) + '); your rarest is in Table '
-        + lo.q.num + ' (' + lo.q.title + ', ' + pc(lo.share) + ').';
+      out += tx('resHiLo', hi.q.num, qTitle(hi.q), pc(hi.share), lo.q.num, qTitle(lo.q), pc(lo.share));
     }
   }
   if(answers.subset === 'subset' && answers.psubset === 'subset'){
-    out += ' Also, you picked the same symbol in Tables ' + QBY.subset.num + ' and ' + QBY.psubset.num + ', so your $\\subset$ means both subset and proper subset, and readers have to tell from context.';
+    out += tx('resSubset', QBY.subset.num, QBY.psubset.num);
   }
   setHTML($('results-text'), out, fmt(out));
 }
@@ -871,16 +1152,16 @@ function renderSpecimen(s){
   var Se = 'S_{'+e+'}', S2 = 'S_{2'+e+'}';
   var quad = s.T(x) + ' ' + A + ' ' + x;
   var html = '';
-  html += '<p class="thm"><b>Definition 1.</b>' + fmt('Let $$'+A+' = '+s.mx('a & b \\\\ b & c')+' \\in '+R+'^{2 \\times 2}$$ be positive definite. For $'+e+' > 0$, define $$'
-    + s.def(Se, s.set(x+' \\in '+R+'^2', s.le(quad, e))) + '.$$') + '</p>';
-  html += '<p class="thm"><b>Theorem 1.</b><span class="it">' + fmt('For every $'+e+' > 0$ the following hold.') + '</span></p><ol class="items">';
-  html += '<li><span>(i)</span><span>' + fmt('$'+s.psub(Se,S2)+'$; that is, $'+s.sub(Se,S2)+'$ and $'+s.minus(S2,Se)+' \\neq '+s.empty+'$.') + '</span></li>';
-  html += '<li><span>(ii)</span><span>' + fmt('If $'+s.dots(x+'_1', x+'_n')+' \\in '+Se+'$, then $\\frac{1}{n} \\sum_{i=1}^{n} '+x+'_i \\in '+Se+'$.') + '</span></li>';
-  html += '<li><span>(iii)</span><span>' + fmt('If $'+s.map(s.phi, R+'^2', R)+'$ is bounded and measurable and $'+X+' \\sim '+s.normal+'('+s.V('0')+', '+s.M('I')+')$, then $$'
-    + s.E+'['+s.phi+'('+X+')] = \\frac{1}{2\\pi} \\int_{'+R+'^2} '
-    + s.d(s.phi+'('+x+')\\, '+s.exp('-'+s.ip(x,x)+'/2'), x) + '.$$') + '</span></li>';
-  html += '<li><span>(iv)</span><span>' + fmt('With $'+X+'$ as in (iii), $'+s.all('r > 0', s.P+'('+s.le(s.norm(X),'r')+') = 1 - '+s.exp('-r^2/2'))+'$.') + '</span></li></ol>';
-  html += '<p class="thm"><i class="lbl">Proof.</i>Left to the reader.<span class="qed">' + tex(s.qed) + '</span></p>';
+  html += '<p class="thm"><b>'+esc(tx('spDef'))+'</b>' + fmt(tx('spDefBody',
+      A+' = '+s.mx('a & b \\\\ b & c')+' \\in '+R+'^{2 \\times 2}', e,
+      s.def(Se, s.set(x+' \\in '+R+'^2', s.le(quad, e))))) + '</p>';
+  html += '<p class="thm"><b>'+esc(tx('spThm'))+'</b><span class="it">' + fmt(tx('spThmBody', e)) + '</span></p><ol class="items">';
+  html += '<li><span>(i)</span><span>' + fmt(tx('sp1', s.psub(Se,S2), s.sub(Se,S2), s.minus(S2,Se)+' \\neq '+s.empty)) + '</span></li>';
+  html += '<li><span>(ii)</span><span>' + fmt(tx('sp2', s.dots(x+'_1', x+'_n')+' \\in '+Se, '\\frac{1}{n} \\sum_{i=1}^{n} '+x+'_i \\in '+Se)) + '</span></li>';
+  html += '<li><span>(iii)</span><span>' + fmt(tx('sp3', s.map(s.phi, R+'^2', R), X+' \\sim '+s.normal+'('+s.V('0')+', '+s.M('I')+')',
+      s.E+'['+s.phi+'('+X+')] = \\frac{1}{2\\pi} \\int_{'+R+'^2} ' + s.d(s.phi+'('+x+')\\, '+s.exp('-'+s.ip(x,x)+'/2'), x))) + '</span></li>';
+  html += '<li><span>(iv)</span><span>' + fmt(tx('sp4', X, s.all('r > 0', s.P+'('+s.le(s.norm(X),'r')+') = 1 - '+s.exp('-r^2/2')))) + '</span></li></ol>';
+  html += '<p class="thm"><i class="lbl">'+esc(tx('spProof'))+'</i>'+esc(tx('spLeft'))+'<span class="qed">' + tex(s.qed) + '</span></p>';
   setHTML($('specimen'), html, html);
 }
 
@@ -891,26 +1172,26 @@ function preamble(){
     var o = chosen(q.id); if(!o) return;
     if(q.pre) defs = defs.concat(q.pre(o));
     if(q.pk){ var p = q.pk(o); if(p && extra.indexOf(p) < 0) extra.push(p); }
-    if(q.note) notes.push('% ' + q.title + ': ' + q.ex(o, s));
+    if(q.note) notes.push(tx('preNote', qTitle(q), q.ex(o, s)));
   });
-  if(!defs.length && !notes.length) return '% No macros yet. Answer a few questions and the matching definitions appear here.';
-  var out = ['% Generated from your answers to the LaTeX math typesetting survey', '\\usepackage{'+pk.join(',')+'}'];
+  if(!defs.length && !notes.length) return tx('preNone');
+  var out = [tx('preGen'), '\\usepackage{'+pk.join(',')+'}'];
   extra.forEach(function(p){ out.push('\\usepackage{'+p+'}'); });
   if(defs.length){ out.push(''); out = out.concat(defs); }
-  if(notes.length){ out.push(''); out.push('% Conventions not captured by a macro'); out = out.concat(notes); }
+  if(notes.length){ out.push(''); out.push(tx('preConv')); out = out.concat(notes); }
   return out.join('\n');
 }
 
 /* ---------- status footnote ---------- */
 function renderStatus(){
-  var txt;
-  if(demoOn) txt = 'Sample mode is on; the counts are randomly generated, not real responses.';
-  else if(store.state === 'connecting') txt = 'Connecting to the shared counts.';
-  else if(store.state === 'slow') txt = 'The shared counts have not answered yet, so the numbers shown may be out of date.';
-  else if(store.state === 'local') txt = 'The shared counts cannot be reached here, so only your own choices are shown. Your answers are still kept on this device.';
-  else if(store.readonly) txt = 'You can see everyone’s counts, but your access level cannot write, so your answers stay on this device and are not counted.';
-  else txt = 'Connected. Your answers are included in the counts.';
-  $('status').textContent = txt;
+  var k;
+  if(demoOn) k = 'stDemo';
+  else if(store.state === 'connecting') k = 'stConnecting';
+  else if(store.state === 'slow') k = 'stSlow';
+  else if(store.state === 'local') k = 'stLocal';
+  else if(store.readonly) k = 'stReadonly';
+  else k = 'stLive';
+  $('status').textContent = tx(k);
   $('demo-on').hidden = demoOn;
   $('demo-banner').hidden = !demoOn;
 }
@@ -1060,46 +1341,81 @@ function makeDemo(){
   }
   return list;
 }
-function syncDemo(){
-  demoOn = location.hash === '#demo';
-  if(demoOn && !demo) demo = makeDemo();
-  refresh();
+/* ---------- language, theme, address ---------- */
+var root = document.documentElement;
+function setLang(l){
+  l = l === 'zh' ? 'zh' : 'en';
+  if(l === LANG) return;
+  LANG = l; lsSet(LANG_KEY, l);
+  build(); refresh();
+}
+function effectiveTheme(){
+  var a = root.getAttribute('data-theme');
+  if(a === 'dark' || a === 'light') return a;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function syncThemeSwitch(){ $('theme-switch').setAttribute('aria-checked', effectiveTheme() === 'dark' ? 'true' : 'false'); }
+function setTheme(t){ root.setAttribute('data-theme', t); lsSet(THEME_KEY, t); syncThemeSwitch(); }
+// #zh and #en pick the language (so a link can open in Chinese); #demo turns on the sample counts.
+function onHash(){
+  var h = location.hash.replace('#', '');
+  if(h === 'demo'){ demoOn = true; if(!demo) demo = makeDemo(); refresh(); }
+  else if(h === 'zh' || h === 'en'){ setLang(h); }
 }
 
 /* ---------- wiring ---------- */
-Array.prototype.forEach.call(document.querySelectorAll('[data-fmt]'), function(n){ n.innerHTML = fmt(n.getAttribute('data-fmt').replace('{N}', Q.length)); });
 (function(){
-  var d = new Date(), M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  $('today').textContent = M[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  var h = location.hash.replace('#', ''), saved = lsGet(LANG_KEY);
+  LANG = (h === 'zh' || h === 'en') ? h : (saved === 'zh' ? 'zh' : 'en');
+  if(h === 'demo'){ demoOn = true; demo = makeDemo(); }
 })();
 build();
+$('doc').addEventListener('change', function(ev){
+  var inp = ev.target;
+  if(!inp || inp.type !== 'radio' || !inp.dataset.q) return;
+  answers[inp.dataset.q] = inp.value;
+  saveLocal(); scheduleSave(); refresh();
+});
 $('show-all').addEventListener('change', function(){ showAll = this.checked; refresh(); });
 $('demo-on').addEventListener('click', function(){ location.hash = 'demo'; });
-$('demo-off').addEventListener('click', function(){ location.hash = ''; });
-window.addEventListener('hashchange', syncDemo);
+$('demo-off').addEventListener('click', function(){
+  demoOn = false;
+  if(location.hash === '#demo') location.hash = LANG;
+  refresh();
+});
+$('lang-en').addEventListener('click', function(){ setLang('en'); if(!demoOn) location.hash = 'en'; });
+$('lang-zh').addEventListener('click', function(){ setLang('zh'); if(!demoOn) location.hash = 'zh'; });
+$('theme-switch').addEventListener('click', function(){ setTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'); });
+if(window.matchMedia){
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if(mq.addEventListener) mq.addEventListener('change', syncThemeSwitch);
+}
+if(window.MutationObserver) new MutationObserver(syncThemeSwitch).observe(root, {attributes: true, attributeFilter: ['data-theme']});
+syncThemeSwitch();
+window.addEventListener('hashchange', onHash);
 $('copy').addEventListener('click', function(){
   var btn = this, text = $('preamble').textContent;
-  function done(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = 'Copy'; }, 1800); }
+  function done(key){ btn.textContent = tx(key); setTimeout(function(){ btn.textContent = tx('copy'); }, 1800); }
   function fallback(){
     var r = document.createRange(); r.selectNodeContents($('preamble'));
     var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-    done('Selected. Press Ctrl/⌘ + C');
+    done('selected');
   }
-  try{ navigator.clipboard.writeText(text).then(function(){ done('Copied'); }, fallback); }catch(e){ fallback(); }
+  try{ navigator.clipboard.writeText(text).then(function(){ done('copied'); }, fallback); }catch(e){ fallback(); }
 });
 (function(){
   var armed = null, btn = $('reset');
   btn.addEventListener('click', function(){
     if(!armed){
-      btn.textContent = 'Clear everything? Click again to confirm';
-      armed = setTimeout(function(){ armed = null; btn.textContent = 'Clear my answers'; }, 3500);
+      btn.textContent = tx('resetConfirm');
+      armed = setTimeout(function(){ armed = null; btn.textContent = tx('reset'); }, 3500);
       return;
     }
-    clearTimeout(armed); armed = null; btn.textContent = 'Clear my answers';
+    clearTimeout(armed); armed = null; btn.textContent = tx('reset');
     answers = {}; saveLocal(); scheduleSave(); refresh();
   });
 })();
-syncDemo();
+refresh();
 connect();
 })();
 </script>
