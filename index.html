@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaTeX Math Typesetting Habits</title>
+<link rel="stylesheet" href="vendor/katex.min.css">
+<style>
+/* Layout idea: one article-class column (about 38rem), every question is a
+   booktabs table whose rows are the choices; share of answers is drawn as a
+   partial rule under each row. */
+:root{
+  --paper:#ffffff;
+  --ink:#151515;
+  --muted:#6a6a6a;
+  --hair:#dcdcdc;
+  --accent:#1b3a93;
+  --accent-soft:#eef1fa;
+  --warn:#9b1c1c;
+  --serif:"Latin Modern","Latin Modern Roman","CMU Serif","Computer Modern",Georgia,"Times New Roman",serif;
+  --mono:"KaTeX_Typewriter","Latin Modern Mono",ui-monospace,Menlo,Consolas,monospace;
+  --measure:38rem;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#17181b; --ink:#e9e5db; --muted:#9c988d; --hair:#3a3b41;
+    --accent:#a3b8ff; --accent-soft:#222840; --warn:#ff9c90;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#17181b; --ink:#e9e5db; --muted:#9c988d; --hair:#3a3b41;
+  --accent:#a3b8ff; --accent-soft:#222840; --warn:#ff9c90;
+  color-scheme:dark;
+}
+
+@font-face{font-family:"Latin Modern";src:url(fonts/LM-regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Latin Modern";src:url(fonts/LM-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Latin Modern";src:url(fonts/LM-bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Latin Modern";src:url(fonts/LM-bold-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+
+*{box-sizing:border-box}
+html{font-size:clamp(17px,calc(15.5px + .32vw),19.5px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.45;font-variant-numeric:tabular-nums}
+main{max-width:var(--measure);margin:0 auto;padding:clamp(2.2rem,7vw,5rem) 1.25rem 2.5rem}
+.katex{font-size:1em}
+.katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:.15em 0}
+code,pre{font-family:var(--mono);font-size:.95em}
+p{margin:0;text-align:justify;text-indent:1.5em;hyphens:auto;-webkit-hyphens:auto}
+h2+p,.noindent{text-indent:0}
+a,button.link{color:var(--accent);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+a:hover,button.link:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+/* \maketitle */
+.maketitle{text-align:center;margin-bottom:2.4rem}
+.maketitle h1{font-size:1.72rem;font-weight:400;line-height:1.25;margin:0 0 1.1rem;text-wrap:balance}
+.maketitle p{text-indent:0;text-align:center;font-size:1.2rem;margin:.25rem 0;hyphens:manual}
+
+/* abstract */
+.abstract{margin:0 auto 1.6rem;max-width:31rem;font-size:.9rem}
+.abstract h2{font-size:.9rem;text-align:center;margin:0 0 .5rem;font-weight:700}
+.showall{display:flex;justify-content:center;align-items:center;gap:.5em;font-size:.9rem;margin:0 0 2.2rem;cursor:pointer}
+.showall input{appearance:none;-webkit-appearance:none;width:.82em;height:.82em;margin:0;border:.07em solid var(--ink);display:grid;place-content:center;cursor:pointer}
+.showall input:checked{background:
+  linear-gradient(45deg,transparent 44%,var(--accent) 44%,var(--accent) 56%,transparent 56%),
+  linear-gradient(-45deg,transparent 44%,var(--accent) 44%,var(--accent) 56%,transparent 56%);border-color:var(--accent)}
+
+/* headings */
+h2.sec{font-size:1.44rem;font-weight:700;line-height:1.25;margin:2.6rem 0 .9rem;text-wrap:balance;display:flex;gap:1em}
+h2.sec .no{flex:none}
+
+/* table of contents */
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.1rem}
+.toc li{display:flex;align-items:baseline;gap:.5em}
+.toc .dots{flex:1;border-bottom:.09em dotted var(--muted);transform:translateY(-.25em);min-width:1.5em}
+.toc .ct{color:var(--muted);min-width:2.4em;text-align:right}
+.toc li.done .ct{color:var(--accent)}
+.toc button{color:var(--ink);font-weight:700;text-align:left}
+.toc li.sub button{font-weight:400}
+.toc .tno{display:inline-block;width:1.6em}
+
+/* question = booktabs table */
+.q{margin:1.1rem 0 1.8rem}
+.tbl{border-top:.09em solid var(--ink);border-bottom:.09em solid var(--ink);margin-top:.9rem}
+.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.7fr) 3.1em;column-gap:.8em;align-items:center;padding:.4em .4em}
+.head{border-bottom:.05em solid var(--ink);padding-top:.3em;padding-bottom:.3em}
+.head .h-glyph{text-align:center}
+.head .h-pct{text-align:right}
+.row{position:relative;cursor:pointer;transition:background-color .15s}
+.row:hover{background:var(--accent-soft)}
+.row input{position:absolute;opacity:0;width:1px;height:1px;margin:0;top:50%;left:.9em;pointer-events:none}
+.row:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.mark{width:.7em;height:.7em;border:.075em solid var(--ink);border-radius:50%;justify-self:center}
+.row.sel{color:var(--accent)}
+.row.sel .mark{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 .14em var(--paper)}
+.row.sel .name{font-weight:700}
+.name{text-align:left;overflow-wrap:anywhere;line-height:1.25}
+.glyph{text-align:center;font-size:1.1em;min-width:0;overflow-x:auto;overflow-y:hidden}
+.code{font-family:var(--mono);font-size:.95em;overflow-wrap:anywhere;min-width:0;line-height:1.3}
+.pct{text-align:right;color:var(--muted);opacity:0;transition:opacity .3s}
+.row.sel .pct{color:var(--accent);font-weight:700}
+.bar{position:absolute;left:.4em;bottom:0;height:2px;width:0;background:var(--muted);opacity:.55;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.row.sel .bar{background:var(--accent);opacity:1}
+.q.reveal .pct{opacity:1}
+.q.reveal .bar{width:calc((100% - .8em) * var(--p,0))}
+.cap{text-align:center;text-indent:0;margin-top:.7rem;font-size:.96rem;hyphens:manual}
+.cap .n{color:var(--muted)}
+
+/* plain booktabs table (summary) */
+table.bt{width:100%;border-collapse:collapse;border-top:.09em solid var(--ink);border-bottom:.09em solid var(--ink);margin-top:.9rem}
+table.bt th{font-weight:400;border-bottom:.05em solid var(--ink);padding:.3em .4em;text-align:center;white-space:nowrap}
+table.bt td{padding:.26em .4em;text-align:center;vertical-align:middle}
+table.bt td:first-child{white-space:nowrap}
+table.bt th:first-child,table.bt td:first-child{text-align:left}
+table.bt th:last-child,table.bt td:last-child{text-align:right}
+table.bt td.dim{color:var(--muted)}
+table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
+.scroll{overflow-x:auto}
+
+/* specimen: theorem bodies are italic, as in the plain theorem style */
+.thm{margin:.9rem 0;text-indent:0}
+.thm b{margin-right:.5em;font-style:normal}
+.thm i.lbl{margin-right:.5em}
+.it{font-style:italic}
+.items{list-style:none;margin:.3rem 0 0;padding:0;display:flex;flex-direction:column;gap:.25rem;font-style:italic}
+.items li{display:grid;grid-template-columns:2.2em minmax(0,1fr);text-align:justify}
+.items li>span:first-child{font-style:normal}
+.qed{float:right;margin-left:1em}
+
+/* verbatim */
+.verb{position:relative;border:.05em solid var(--ink);margin-top:.9rem}
+.verb pre{margin:0;padding:.8em 1em;overflow-x:auto;line-height:1.4;white-space:pre}
+.verb .copy{position:absolute;top:.35em;right:.6em;font-size:.9rem;background:var(--paper);padding:0 .3em}
+
+/* demo banner, footnotes, folio */
+.banner{border:.05em solid var(--warn);color:var(--warn);padding:.5em .8em;margin-bottom:1.8rem;font-size:.9rem;display:flex;gap:.8em;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.banner[hidden]{display:none}
+.banner button.link{color:var(--warn);text-decoration:underline}
+.footnotes{margin-top:3.2rem;font-size:.85rem}
+.footnotes::before{content:"";display:block;width:33%;border-top:.05em solid var(--ink);margin-bottom:.5rem}
+.footnotes p{text-indent:0;display:grid;grid-template-columns:1.4em minmax(0,1fr);text-align:left;margin:.15rem 0;hyphens:manual}
+.fn{font-size:.75em;line-height:0;vertical-align:super}
+.footnotes sup{font-size:.8em;line-height:1;vertical-align:baseline;position:relative;top:-.3em}
+.tail{margin-top:1.4rem;text-align:center;text-indent:0;font-size:.92rem}
+.folio{text-align:center;margin-top:2.6rem}
+
+@media (max-width:600px){
+  .head{display:none}
+  .row{grid-template-columns:1.3em minmax(0,1fr) auto;grid-template-areas:"mark glyph pct" ". name name" ". code code";row-gap:.14em;padding:.6em .4em}
+  .mark{grid-area:mark}.glyph{grid-area:glyph;text-align:left;font-size:1.2em}.pct{grid-area:pct}
+  .name{grid-area:name;font-size:.95em}.code{grid-area:code;font-size:.9em;color:var(--muted)}
+  .row.sel .code{color:inherit}
+  .row+.row{border-top:.03em solid var(--hair)}
+  h2.sec{font-size:1.28rem}
+  .maketitle h1{font-size:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .bar,.pct,.row{transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="demo-banner" hidden>
+    <span>Sample mode: the counts below are randomly generated, not real responses.</span>
+    <button class="link" type="button" id="demo-off">Turn off sample data</button>
+  </div>
+
+  <header class="maketitle">
+    <h1><span data-fmt="A Survey of $\LaTeX$ Math Typesetting Habits">A Survey of LaTeX Math Typesetting Habits</span></h1>
+    <p id="authors">You and other respondents</p>
+    <p id="today"></p>
+  </header>
+
+  <section class="abstract" aria-labelledby="abs-h">
+    <h2 id="abs-h">Abstract</h2>
+    <p class="noindent" data-fmt="The same mathematical symbol rarely leaves two people's keyboards as the same $\LaTeX$. This survey collects {N} places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you actually type. Once you answer, the table shows how everyone answered.">The same mathematical symbol rarely leaves two people's keyboards as the same LaTeX. This survey collects several dozen places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you actually type. Once you answer, the table shows how everyone answered.</p>
+    <p>Your choices are applied at once to the later tables, to the specimen at the end, and to a preamble you can paste into your own document. Answers are anonymous<span class="fn">1</span>, and the counts update live as others respond<span class="fn">2</span>.</p>
+  </section>
+
+  <label class="showall" for="show-all"><input type="checkbox" id="show-all"> Show the counts before I answer</label>
+
+  <nav class="toc" aria-labelledby="toc-h">
+    <h2 class="sec" id="toc-h">Contents</h2>
+    <ol id="toc"></ol>
+  </nav>
+
+  <div id="doc"></div>
+
+  <section id="sec-results">
+    <h2 class="sec"><span class="no" id="no-results"></span><span>You and everyone else</span></h2>
+    <p id="results-text" class="noindent"></p>
+    <div class="q">
+      <div class="scroll">
+        <table class="bt" id="summary">
+          <thead><tr><th scope="col">Question</th><th scope="col">Yours</th><th scope="col">Most common</th><th scope="col">Same as you</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="cap" id="cap-summary"></p>
+    </div>
+  </section>
+
+  <section id="sec-specimen">
+    <h2 class="sec"><span class="no" id="no-specimen"></span><span>Specimen</span></h2>
+    <p class="noindent">The passage below has no mathematical importance. It uses about half of the questions at once and is typeset according to your answers. Questions you have not answered yet use the first option in their table.</p>
+    <div id="specimen"></div>
+  </section>
+
+  <section id="sec-preamble">
+    <h2 class="sec"><span class="no">A</span><span>Your preamble</span></h2>
+    <p class="noindent">Your answers as macros. To change a convention later, change its definition here.</p>
+    <div class="verb">
+      <button class="link copy" type="button" id="copy">Copy</button>
+      <pre id="preamble" tabindex="0"></pre>
+    </div>
+    <p class="tail"><button class="link" type="button" id="reset">Clear my answers</button></p>
+  </section>
+
+  <footer class="footnotes">
+    <p><sup>1</sup><span>Each response stores only the option chosen for each question, together with an anonymous identifier that carries no name.</span></p>
+    <p><sup>2</sup><span><span id="status">Connecting to the shared counts.</span> <button class="link" type="button" id="demo-on">See what it looks like with sample data</button></span></p>
+  </footer>
+  <div class="folio" aria-hidden="true">1</div>
+</main>
+
+<script src="vendor/katex.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- deployment settings ----------
+   Outside a Claude artifact the shared counts come from Firebase. Paste the web app config
+   from the Firebase console here (it is public by design; access is controlled by firestore.rules).
+   With null, the page runs on its own and shows only the visitor's own choices. */
+var FIREBASE_CONFIG = null;
+var FIREBASE_SDK = '13.4.0';
+
+/* ---------- small helpers ---------- */
+var K = window.katex;
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function tex(src, display){
+  if(!K) return '<code>'+esc(src)+'</code>';
+  try{ return K.renderToString(src, {displayMode:!!display, throwOnError:false, strict:false}); }
+  catch(e){ return '<code>'+esc(src)+'</code>'; }
+}
+// $$..$$ display math, $..$ inline math, `..` code; everything else is escaped text
+function fmt(s){
+  return s.split(/(\$\$[^$]+\$\$|\$[^$]+\$|`[^`]+`)/).map(function(p){
+    if(p.length>4 && p.slice(0,2)==='$$') return tex(p.slice(2,-2), true);
+    if(p.length>2 && p[0]==='$') return tex(p.slice(1,-1));
+    if(p.length>2 && p[0]==='`') return '<code>'+esc(p.slice(1,-1))+'</code>';
+    return esc(p);
+  }).join('');
+}
+function t(tpl){ var a = arguments; return tpl.replace(/#(\d)/g, function(_, i){ return a[+i]; }); }
+function apply(o, s){
+  var args = Array.prototype.slice.call(arguments, 2);
+  if(typeof o.tpl === 'function') return o.tpl.apply(null, [s].concat(args));
+  return t.apply(null, [o.tpl].concat(args));
+}
+function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- the questionnaire ---------- */
+var SECS = ['Letters and fonts','Sets and logic','Calculus and analysis','Linear algebra','Probability','Habits the reader never sees','The last character of a proof'];
+
+function nc(name, n, body){ return '\\newcommand{\\'+name+'}'+(n ? '['+n+']' : '')+'{'+body+'}'; }
+function rnc(name, body){ return '\\renewcommand{\\'+name+'}{'+body+'}'; }
+
+// tpl: the LaTeX source with #1, #2 … as arguments.  show: source to display when it differs from tpl.
+// w: weight used only for the sample data.  pre: preamble lines.  note: list the convention as a comment.
+var Q = [
+ /* ---- 1 Letters and fonts ---- */
+ {id:'vec', sec:0, title:'Vector', cap:'Ways to typeset a vector',
+  lead:'Whether a vector should look different from a scalar is the most common split.',
+  ex:function(o,s){ return apply(o,s,'v'); },
+  pre:function(o){ return [nc('vect',1,o.tpl)]; }, pk:function(o){ return o.id === 'bm' ? 'bm' : null; },
+  opts:[
+   {id:'mathbf', name:'Bold upright', tpl:'\\mathbf{#1}', w:40},
+   {id:'bm', name:'Bold italic', tpl:'\\bm{#1}', w:22},
+   {id:'arrow', name:'Arrow', tpl:'\\vec{#1}', w:20},
+   {id:'plain', name:'No special marking', tpl:'#1', w:15},
+   {id:'ul', name:'Underline', tpl:'\\underline{#1}', w:3}]},
+ {id:'mat', sec:0, title:'Matrix', cap:'Ways to typeset a matrix',
+  lead:'A matrix is usually an uppercase letter already. Does it need to be bold as well?',
+  ex:function(o,s){ return apply(o,s,'A'); },
+  pre:function(o){ return [nc('mat',1,o.tpl)]; }, pk:function(o){ return o.id === 'bm' ? 'bm' : null; },
+  opts:[
+   {id:'plain', name:'Italic uppercase', tpl:'#1', w:45},
+   {id:'mathbf', name:'Bold upright', tpl:'\\mathbf{#1}', w:38},
+   {id:'bm', name:'Bold italic', tpl:'\\bm{#1}', w:17}]},
+ {id:'sets', sec:0, title:'Number sets', cap:'Ways to typeset the real numbers',
+  lead:'Blackboard bold began as a way to imitate printed bold on a blackboard and then became the norm, though both still appear in print.',
+  ex:function(o,s){ return apply(o,s,'R'); },
+  pre:function(o){ return (o.id === 'stack' ? ['R','N'] : ['R','Z','Q','N']).map(function(c){ return nc(c,0,t(o.tpl,c)); }); },
+  opts:[
+   {id:'bb', name:'Blackboard bold', tpl:'\\mathbb{#1}', w:88},
+   {id:'bf', name:'Bold', tpl:'\\mathbf{#1}', w:9},
+   {id:'stack', name:'Stacked letters', tpl:'\\mathrm{I\\!#1}', w:3}]},
+ {id:'eps', sec:0, title:'Epsilon', cap:'The shape of epsilon',
+  lead:'One Greek letter, two shapes: `\\epsilon` and `\\varepsilon`.',
+  ex:function(o){ return o.tpl + ' > 0'; },
+  pre:function(o){ return o.id === 'var' ? [rnc('epsilon','\\varepsilon')] : []; },
+  opts:[
+   {id:'plain', name:'Default shape', tpl:'\\epsilon', w:42},
+   {id:'var', name:'Variant shape', tpl:'\\varepsilon', w:58}]},
+ {id:'phi', sec:0, title:'Phi', cap:'The shape of phi',
+  lead:'Another letter with two shapes.',
+  ex:function(o){ return o.tpl + '(x)'; },
+  pre:function(o){ return o.id === 'var' ? [rnc('phi','\\varphi')] : []; },
+  opts:[
+   {id:'plain', name:'Default shape', tpl:'\\phi', w:55},
+   {id:'var', name:'Variant shape', tpl:'\\varphi', w:45}]},
+ {id:'wordsub', sec:0, title:'Word subscript', cap:'A word as a subscript',
+  lead:'A subscript that is a word, not an index. Typed bare, its letters are set as a product of variables.',
+  ex:function(o,s){ return apply(o,s,'v','out'); }, note:true,
+  opts:[
+   {id:'rm', name:'Upright, math roman', tpl:'#1_{\\mathrm{#2}}', w:35},
+   {id:'text', name:'Upright, text', tpl:'#1_{\\text{#2}}', w:35},
+   {id:'it', name:'Bare italic', tpl:'#1_{#2}', w:30}]},
+ {id:'opname', sec:0, title:'Operator name', cap:'An operator without a built-in command',
+  lead:'An operator whose name has no built-in command. A declared operator also gets the spacing of `\\sin`.',
+  ex:function(o,s){ return apply(o,s,'Var','X'); },
+  pre:function(o){ return o.id === 'op' ? ['\\DeclareMathOperator{\\Var}{Var}'] : o.id === 'it' ? [] : [nc('Var',0,o.id === 'rm' ? '\\mathrm{Var}' : '\\text{Var}')]; },
+  opts:[
+   {id:'op', name:'Declared operator', tpl:'\\operatorname{#1}(#2)', w:48},
+   {id:'rm', name:'Math roman', tpl:'\\mathrm{#1}(#2)', w:25},
+   {id:'text', name:'Text', tpl:'\\text{#1}(#2)', w:15},
+   {id:'it', name:'Bare letters', tpl:'#1(#2)', w:12}]},
+ {id:'bigO', sec:0, title:'Big O', cap:'Big-O notation',
+  lead:'The O in asymptotic notation.',
+  ex:function(o){ return o.tpl + '(n \\log n)'; },
+  pre:function(o){ return [nc('bigO',0,o.tpl)]; },
+  opts:[
+   {id:'it', name:'Italic', tpl:'O', w:50},
+   {id:'cal', name:'Calligraphic', tpl:'\\mathcal{O}', w:42},
+   {id:'rm', name:'Upright', tpl:'\\mathrm{O}', w:8}]},
+
+ /* ---- 2 Sets and logic ---- */
+ {id:'subset', sec:1, title:'Subset', cap:'Subset, equality allowed',
+  lead:'To say that $A$ is a subset of $B$ and the two may be equal, which symbol do you use?',
+  ex:function(o,s){ return apply(o,s,'A','B'); }, note:true,
+  opts:[
+   {id:'subseteq', name:'With a bar underneath', tpl:'#1 \\subseteq #2', w:62},
+   {id:'subset', name:'Without a bar', tpl:'#1 \\subset #2', w:38}]},
+ {id:'psubset', sec:1, title:'Proper subset', cap:'Proper subset',
+  lead:'And for a subset that is not equal?',
+  ex:function(o,s){ return apply(o,s,'A','B'); }, note:true,
+  opts:[
+   {id:'subsetneq', name:'Bar with a stroke', tpl:'#1 \\subsetneq #2', w:58},
+   {id:'subset', name:'Without a bar', tpl:'#1 \\subset #2', w:36},
+   {id:'subsetneqq', name:'Double bar with a stroke', tpl:'#1 \\subsetneqq #2', w:6}]},
+ {id:'empty', sec:1, title:'Empty set', cap:'The empty set',
+  lead:'The empty set has two symbols that look quite different, and some people use no symbol at all.',
+  ex:function(o){ return o.tpl; },
+  pre:function(o){ return o.id !== 'emptyset' ? [rnc('emptyset',o.tpl)] : []; },
+  opts:[
+   {id:'emptyset', name:'Slashed narrow zero', tpl:'\\emptyset', w:47},
+   {id:'varnothing', name:'Slashed circle', tpl:'\\varnothing', w:46},
+   {id:'braces', name:'Empty braces', tpl:'\\{\\}', w:7}]},
+ {id:'setb', sec:1, title:'Set-builder', cap:'The separator in set-builder notation',
+  lead:'The separator in set-builder notation. A bare `|` gets no space on either side.',
+  ex:function(o,s){ return apply(o,s,'x \\in '+s.S('R'),'x > 0'); },
+  pre:function(o){ return [nc('set',2,o.tpl)]; },
+  opts:[
+   {id:'mid', name:'Bar with spacing', tpl:'\\{#1 \\mid #2\\}', w:52},
+   {id:'colon', name:'Colon', tpl:'\\{#1 : #2\\}', w:30},
+   {id:'bar', name:'Bar without spacing', tpl:'\\{#1 | #2\\}', w:18}]},
+ {id:'minus', sec:1, title:'Set difference', cap:'Set difference',
+  lead:'Set difference. `\\backslash` draws the same stroke as `\\setminus`, but with no space around it.',
+  ex:function(o,s){ return apply(o,s,'A','B'); }, note:true,
+  opts:[
+   {id:'setminus', name:'Slash with spacing', tpl:'#1 \\setminus #2', w:70},
+   {id:'minus', name:'Minus sign', tpl:'#1 - #2', w:18},
+   {id:'backslash', name:'Slash without spacing', tpl:'#1 \\backslash #2', w:12}]},
+ {id:'compl', sec:1, title:'Complement', cap:'The complement of a set',
+  lead:'The complement of a set.',
+  ex:function(o,s){ return apply(o,s,'A'); },
+  pre:function(o){ return [nc('compl',1,o.tpl)]; },
+  opts:[
+   {id:'c', name:'Italic superscript c', tpl:'#1^{c}', w:45},
+   {id:'bar', name:'Overline', tpl:'\\overline{#1}', w:20},
+   {id:'sf', name:'Sans-serif superscript c', tpl:'#1^{\\mathsf{c}}', w:15},
+   {id:'cmd', name:'Dedicated \\complement', tpl:'#1^{\\complement}', w:12},
+   {id:'prime', name:'Prime', tpl:"#1'", w:8}]},
+ {id:'interval', sec:1, title:'Open interval', cap:'An open interval',
+  lead:'An open interval. Outward-facing brackets are the convention in French textbooks.',
+  ex:function(o,s){ return apply(o,s,'a','b'); }, note:true,
+  opts:[
+   {id:'paren', name:'Parentheses', tpl:'(#1, #2)', w:88},
+   {id:'rev', name:'Outward-facing brackets', tpl:']#1, #2[', w:12}]},
+ {id:'def', sec:1, title:'Defined as', cap:'Ways to write “is defined as”',
+  lead:'“Is defined as” may be the relation with the most competing notations.',
+  ex:function(o,s){ return apply(o,s,'f(x)','x^2'); },
+  pre:function(o){ return [nc('defeq',0,o.sym)]; }, pk:function(o){ return o.id === 'coloneqq' ? 'mathtools' : null; },
+  opts:[
+   {id:'colon', name:'Colon and equals', tpl:'#1 := #2', sym:':=', w:46},
+   {id:'coloneqq', name:'Vertically centred colon', tpl:'#1 \\coloneqq #2', sym:'\\coloneqq', w:20},
+   {id:'triangleq', name:'Equals under a triangle', tpl:'#1 \\triangleq #2', sym:'\\triangleq', w:12},
+   {id:'eq', name:'Plain equals', tpl:'#1 = #2', sym:'=', w:10},
+   {id:'overset', name:'Equals under “def”', tpl:'#1 \\overset{\\text{def}}{=} #2', sym:'\\overset{\\text{def}}{=}', w:6},
+   {id:'equiv', name:'Identity sign', tpl:'#1 \\equiv #2', sym:'\\equiv', w:6}]},
+ {id:'map', sec:1, title:'Map', cap:'The colon in a map declaration',
+  lead:'The colon when declaring a map. The two versions are spaced differently.',
+  ex:function(o,s){ return apply(o,s,'f','X','Y'); }, note:true,
+  opts:[
+   {id:'colon', name:'A typed colon', tpl:'#1: #2 \\to #3', w:68},
+   {id:'cmd', name:'The \\colon command', tpl:'#1\\colon #2 \\to #3', w:32}]},
+ {id:'implies', sec:1, title:'Implies', cap:'Implication',
+  lead:'Implication. `\\implies` is the long double arrow with extra space on both sides.',
+  ex:function(o,s){ return apply(o,s,'P','Q'); }, note:true,
+  opts:[
+   {id:'short', name:'Short double arrow', tpl:'#1 \\Rightarrow #2', w:50},
+   {id:'long', name:'Long double arrow', tpl:'#1 \\implies #2', w:38},
+   {id:'single', name:'Single arrow', tpl:'#1 \\to #2', w:12}]},
+ {id:'quant', sec:1, title:'Quantifier', cap:'Punctuation after a quantifier',
+  lead:'What goes between a quantified variable and the statement about it?',
+  ex:function(o,s){ return apply(o,s,'x','P(x)'); }, note:true,
+  opts:[
+   {id:'comma', name:'Comma', tpl:'\\forall #1,\\ #2', w:40},
+   {id:'space', name:'Space only', tpl:'\\forall #1\\; #2', w:22},
+   {id:'colon', name:'Colon', tpl:'\\forall #1 : #2', w:18},
+   {id:'paren', name:'Parenthesised', tpl:'(\\forall #1)\\, #2', w:12},
+   {id:'period', name:'Period', tpl:'\\forall #1.\\ #2', w:8}]},
+
+ /* ---- 3 Calculus and analysis ---- */
+ {id:'d', sec:2, title:'Differential d', cap:'The d in an integral',
+  lead:'Two decisions for the d in an integral: upright or italic, and whether to put a thin space `\\,` before it.',
+  ex:function(o,s){ return '\\int ' + apply(o,s,'f(x)','x'); },
+  pre:function(o){ return [nc('dd',0,o.pre)]; },
+  opts:[
+   {id:'it', name:'Italic, no space', tpl:'#1 d#2', pre:'d', w:30},
+   {id:'it-sp', name:'Italic, thin space', tpl:'#1\\,d#2', pre:'\\mathop{}\\!d', w:30},
+   {id:'rm-sp', name:'Upright, thin space', tpl:'#1\\,\\mathrm{d}#2', pre:'\\mathop{}\\!\\mathrm{d}', w:32},
+   {id:'rm', name:'Upright, no space', tpl:'#1 \\mathrm{d}#2', pre:'\\mathrm{d}', w:8}]},
+ {id:'partial', sec:2, title:'Partial derivative', cap:'A partial derivative',
+  lead:'A partial derivative, when you are free to choose.',
+  ex:function(o,s){ return apply(o,s,'f','x'); },
+  pre:function(o){ return [nc('pd',2,o.tpl)]; },
+  opts:[
+   {id:'frac', name:'Fraction', tpl:'\\frac{\\partial #1}{\\partial #2}', w:60},
+   {id:'op', name:'Subscripted operator', tpl:'\\partial_{#2} #1', w:25},
+   {id:'sub', name:'Subscript', tpl:'#1_{#2}', w:15}]},
+ {id:'e', sec:2, title:'e and i', cap:'Euler’s number and the imaginary unit',
+  lead:'Euler’s number and the imaginary unit are constants, not variables, so ISO 80000-2 sets them upright. Most mathematical writing keeps them italic.',
+  ex:function(o,s){ return apply(o,s,o.i+'\\theta'); },
+  pre:function(o){ return o.id === 'rm' ? [nc('ee',0,'\\mathrm{e}'), nc('ii',0,'\\mathrm{i}')] : []; },
+  opts:[
+   {id:'it', name:'Italic', tpl:'e^{#1}', i:'i', w:78},
+   {id:'rm', name:'Upright', tpl:'\\mathrm{e}^{#1}', i:'\\mathrm{i}', w:12},
+   {id:'exp', name:'Written as exp', tpl:'\\exp(#1)', i:'i', w:10}]},
+ {id:'ln', sec:2, title:'Natural log', cap:'The natural logarithm',
+  lead:'The natural logarithm of $x$.',
+  ex:function(o){ return o.tpl + ' x'; }, note:true,
+  opts:[
+   {id:'ln', name:'Two letters', tpl:'\\ln', w:55},
+   {id:'log', name:'Three letters', tpl:'\\log', w:45}]},
+ {id:'leq', sec:2, title:'Less or equal', cap:'Less than or equal to',
+  lead:'Less than or equal to. The slanted version is common in Russian and French textbooks.',
+  ex:function(o,s){ return apply(o,s,'a','b'); },
+  pre:function(o){ return o.id === 'slant' ? [rnc('le','\\leqslant'), rnc('leq','\\leqslant'), rnc('ge','\\geqslant'), rnc('geq','\\geqslant')] : []; },
+  opts:[
+   {id:'le', name:'Horizontal bar', tpl:'#1 \\le #2', w:86},
+   {id:'slant', name:'Slanted bar', tpl:'#1 \\leqslant #2', w:14}]},
+ {id:'dots', sec:2, title:'Ellipsis', cap:'Dots between commas',
+  lead:'Dots between commas: on the baseline, or centred?',
+  ex:function(o,s){ return apply(o,s,'a_1','a_n'); }, note:true,
+  opts:[
+   {id:'ldots', name:'On the baseline', tpl:'#1, \\dots, #2', w:62},
+   {id:'cdots', name:'Vertically centred', tpl:'#1, \\cdots, #2', w:28},
+   {id:'periods', name:'Three typed periods', tpl:'#1, ..., #2', w:10}]},
+ {id:'abs', sec:2, title:'Absolute value', cap:'Absolute value bars',
+  lead:'Absolute value bars. With a bare `|`, TeX cannot tell an opening bar from a closing one, so a minus sign right after it is spaced as a subtraction.',
+  ex:function(o,s){ return apply(o,s,'-x'); },
+  pre:function(o){ return o.id === 'macro' ? ['\\DeclarePairedDelimiter{\\abs}{\\lvert}{\\rvert}'] : [nc('abs',1,o.tpl)]; },
+  pk:function(o){ return o.id === 'macro' ? 'mathtools' : null; },
+  opts:[
+   {id:'bar', name:'Bare bars', tpl:'|#1|', w:50},
+   {id:'lvert', name:'Left and right bar commands', tpl:'\\lvert #1 \\rvert', w:22},
+   {id:'left', name:'Auto-sized bars', tpl:'\\left| #1 \\right|', w:20},
+   {id:'macro', name:'A paired-delimiter macro', tpl:'\\lvert #1 \\rvert', show:'\\abs{-x}', w:8}]},
+ {id:'fracin', sec:2, title:'Inline fraction', cap:'A fraction in running text',
+  lead:'A fraction inside a line of text.',
+  ex:function(o,s){ return apply(o,s,'a','b'); }, note:true,
+  opts:[
+   {id:'frac', name:'Stacked, small', tpl:'\\frac{#1}{#2}', w:45},
+   {id:'slash', name:'Slash', tpl:'#1/#2', w:40},
+   {id:'dfrac', name:'Stacked, full size', tpl:'\\dfrac{#1}{#2}', w:15}]},
+ {id:'delim', sec:2, title:'Tall delimiters', cap:'Parentheses around a tall expression',
+  lead:'Parentheses around something tall.',
+  ex:function(o,s){ return apply(o,s,'\\dfrac{a}{b}'); }, note:true,
+  opts:[
+   {id:'auto', name:'Automatic sizing', tpl:'\\left( #1 \\right)', w:62},
+   {id:'manual', name:'Manual sizing', tpl:'\\biggl( #1 \\biggr)', w:23},
+   {id:'none', name:'Not resized', tpl:'( #1 )', w:15}]},
+ {id:'punct', sec:2, title:'Display punctuation', cap:'Punctuation after a displayed equation',
+  lead:'A displayed equation is part of a sentence. Does it get the sentence’s punctuation?',
+  ex:function(o){ return 'a^2 + b^2 = c^2' + o.tpl; },
+  opts:[
+   {id:'yes', name:'With the full stop', tpl:'.', w:62},
+   {id:'no', name:'Without', tpl:'', w:38}]},
+
+ /* ---- 4 Linear algebra ---- */
+ {id:'transp', sec:3, title:'Transpose', cap:'Ways to typeset the transpose of a matrix',
+  lead:'The transpose superscript may have more variants than any other piece of notation. The matrix in this table follows your answer in {T:mat}.',
+  ex:function(o,s){ return apply(o,s,s.M('A')); },
+  pre:function(o){ return [nc('transp',1,o.tpl)]; },
+  opts:[
+   {id:'T', name:'Italic uppercase T', tpl:'#1^{T}', w:30},
+   {id:'top', name:'Built-in \\top', tpl:'#1^{\\top}', w:34},
+   {id:'sf', name:'Sans-serif upright T', tpl:'#1^{\\mathsf{T}}', w:9},
+   {id:'rm', name:'Roman upright T', tpl:'#1^{\\mathrm{T}}', w:8},
+   {id:'prime', name:'Prime', tpl:"#1'", w:9},
+   {id:'intercal', name:'Dedicated \\intercal', tpl:'#1^{\\intercal}', w:5},
+   {id:'t', name:'Italic lowercase t', tpl:'#1^{t}', w:3},
+   {id:'pre', name:'Prefix superscript', tpl:'{}^{t}\\!#1', w:2}]},
+ {id:'herm', sec:3, title:'Conjugate transpose', cap:'The conjugate transpose of a matrix',
+  lead:'The conjugate transpose, for when the entries are complex.',
+  ex:function(o,s){ return apply(o,s,s.M('A')); },
+  pre:function(o){ return [nc('herm',1,o.tpl)]; },
+  opts:[
+   {id:'star', name:'Star', tpl:'#1^{*}', w:38},
+   {id:'dagger', name:'Dagger', tpl:'#1^{\\dagger}', w:30},
+   {id:'H', name:'Italic H', tpl:'#1^{H}', w:20},
+   {id:'sf', name:'Sans-serif H', tpl:'#1^{\\mathsf{H}}', w:12}]},
+ {id:'bracket', sec:3, title:'Matrix brackets', cap:'Brackets around a matrix',
+  lead:'Round or square brackets around a matrix?',
+  ex:function(o,s){ return apply(o,s,'a & b \\\\ c & d'); }, note:true,
+  opts:[
+   {id:'p', name:'Round', tpl:'\\begin{pmatrix} #1 \\end{pmatrix}', w:45},
+   {id:'b', name:'Square', tpl:'\\begin{bmatrix} #1 \\end{bmatrix}', w:55}]},
+ {id:'ip', sec:3, title:'Inner product', cap:'Ways to typeset an inner product',
+  lead:'The inner product of two vectors. Typing `<` and `>` gives inequality signs, which differ from angle brackets in both shape and spacing.',
+  ex:function(o,s){ return apply(o,s,s.V('u'),s.V('v')); },
+  pre:function(o){ return [nc('inner',2, typeof o.tpl === 'function' ? (chosen('transp') ? '\\transp{#1} #2' : '#1^{\\top} #2') : o.tpl)]; },
+  opts:[
+   {id:'angle', name:'Angle brackets', tpl:'\\langle #1, #2 \\rangle', w:52},
+   {id:'transp', name:'Transpose times vector', tpl:function(s,a,b){ return s.T(a)+' '+b; }, w:22},
+   {id:'cdot', name:'Dot', tpl:'#1 \\cdot #2', w:15},
+   {id:'lt', name:'Inequality signs', tpl:'<#1, #2>', w:6},
+   {id:'paren', name:'Parentheses', tpl:'(#1, #2)', w:5}]},
+ {id:'norm', sec:3, title:'Norm', cap:'The norm of a vector',
+  lead:'The norm of a vector. Two typed bars are set as two separate absolute-value bars.',
+  ex:function(o,s){ return apply(o,s,s.V('x')); },
+  pre:function(o){ return [nc('norm',1,o.tpl)]; },
+  opts:[
+   {id:'cmd', name:'Double-bar command', tpl:'\\|#1\\|', w:60},
+   {id:'bars', name:'Two typed bars', tpl:'||#1||', w:22},
+   {id:'lvert', name:'Left and right commands', tpl:'\\lVert #1 \\rVert', w:18}]},
+ {id:'conj', sec:3, title:'Complex conjugate', cap:'The complex conjugate',
+  lead:'The complex conjugate. `\\bar` has a fixed width; `\\overline` stretches over its argument.',
+  ex:function(o,s){ return apply(o,s,'z'); },
+  pre:function(o){ return [nc('conj',1,o.tpl)]; },
+  opts:[
+   {id:'bar', name:'Short bar', tpl:'\\bar{#1}', w:42},
+   {id:'overline', name:'Stretching overline', tpl:'\\overline{#1}', w:33},
+   {id:'star', name:'Star', tpl:'#1^{*}', w:25}]},
+
+ /* ---- 5 Probability ---- */
+ {id:'E', sec:4, title:'Expectation', cap:'Ways to typeset an expectation',
+  lead:'The E in an expectation.',
+  ex:function(o){ return o.tpl + '[X]'; },
+  pre:function(o){ return [nc('E',0,o.tpl)]; },
+  opts:[
+   {id:'bb', name:'Blackboard bold', tpl:'\\mathbb{E}', w:62},
+   {id:'it', name:'Italic', tpl:'E', w:20},
+   {id:'rm', name:'Upright', tpl:'\\mathrm{E}', w:12},
+   {id:'bf', name:'Bold', tpl:'\\mathbf{E}', w:6}]},
+ {id:'P', sec:4, title:'Probability', cap:'The probability of an event',
+  lead:'The P in a probability.',
+  ex:function(o){ return o.tpl + '(A)'; },
+  pre:function(o){ return o.id === 'Pr' ? [] : [nc('Prob',0,o.tpl)]; },
+  opts:[
+   {id:'bb', name:'Blackboard bold', tpl:'\\mathbb{P}', w:42},
+   {id:'it', name:'Italic', tpl:'P', w:28},
+   {id:'Pr', name:'The \\Pr operator', tpl:'\\Pr', w:18},
+   {id:'rm', name:'Upright', tpl:'\\mathrm{P}', w:12}]},
+ {id:'normal', sec:4, title:'Normal distribution', cap:'The normal distribution',
+  lead:'The letter for a normal distribution.',
+  ex:function(o){ return o.tpl + '(\\mu, \\sigma^2)'; },
+  pre:function(o){ return [nc('Normal',0,o.tpl)]; },
+  opts:[
+   {id:'cal', name:'Calligraphic', tpl:'\\mathcal{N}', w:70},
+   {id:'it', name:'Italic', tpl:'N', w:22},
+   {id:'rm', name:'Upright', tpl:'\\mathrm{N}', w:8}]},
+
+ /* ---- 6 Habits the reader never sees ---- */
+ {id:'inl', sec:5, title:'Inline math', cap:'Delimiters for inline math',
+  lead:'The differences in this section live only in the source: within each table, every option is typeset identically. First, inline math.',
+  ex:function(o){ return o.tpl; },
+  opts:[
+   {id:'dollar', name:'Dollar signs', tpl:'x^2', show:'$x^2$', w:88},
+   {id:'paren', name:'Backslash parentheses', tpl:'x^2', show:'\\(x^2\\)', w:12}]},
+ {id:'disp', sec:5, title:'Display math', cap:'Delimiters for unnumbered display math',
+  lead:'Unnumbered display math. Double dollar signs come from plain TeX, and LaTeX guides advise against them.',
+  ex:function(o){ return o.tpl; },
+  opts:[
+   {id:'bracket', name:'Backslash brackets', tpl:'x^2', show:'\\[ x^2 \\]', w:45},
+   {id:'dollars', name:'Double dollar signs', tpl:'x^2', show:'$$ x^2 $$', w:30},
+   {id:'equation', name:'Starred equation', tpl:'x^2', show:'\\begin{equation*} x^2 \\end{equation*}', w:15},
+   {id:'align', name:'Starred align', tpl:'x^2', show:'\\begin{align*} x^2 \\end{align*}', w:10}]},
+ {id:'args', sec:5, title:'Braces', cap:'Braces around single-token arguments',
+  lead:'A single-token argument does not need braces.',
+  ex:function(o){ return o.tpl; },
+  opts:[
+   {id:'braces', name:'Always braces', tpl:'\\frac{1}{2}', w:70},
+   {id:'none', name:'No braces', tpl:'\\frac12', w:22},
+   {id:'spaces', name:'Spaces instead', tpl:'\\frac 1 2', w:8}]},
+ {id:'arrow', sec:5, title:'Arrow name', cap:'The name of the right arrow',
+  lead:'Two names for one arrow.',
+  ex:function(o){ return o.tpl; },
+  opts:[
+   {id:'to', name:'Short name', tpl:'x \\to a', w:70},
+   {id:'rightarrow', name:'Long name', tpl:'x \\rightarrow a', w:30}]},
+
+ /* ---- 7 The last character of a proof ---- */
+ {id:'qed', sec:6, title:'End of proof', cap:'The end-of-proof mark',
+  lead:'Last one: how do you end a proof?',
+  ex:function(o){ return o.tpl; },
+  pre:function(o){ return o.id !== 'square' ? [rnc('qedsymbol', o.show || '$'+o.tpl+'$')] : []; },
+  opts:[
+   {id:'square', name:'Hollow square', tpl:'\\square', w:62},
+   {id:'black', name:'Filled square', tpl:'\\blacksquare', w:28},
+   {id:'qed', name:'Latin abbreviation', tpl:'\\text{Q.E.D.}', show:'Q.E.D.', w:10}]}
+];
+var QBY = {};
+Q.forEach(function(q, i){ q.num = i+1; q.by = {}; q.opts.forEach(function(o){ q.by[o.id] = o; }); QBY[q.id] = q; });
+
+/* ---------- state ---------- */
+var LS_KEY = 'latex-habits-v1';
+var answers = {};          // {questionId: optionId}
+var live = [];             // other people's answers, from the shared database
+var demo = null;           // generated sample answers, only in sample mode
+var demoOn = false;
+var showAll = false;
+var store = {state:'connecting', uid:null, readonly:false, save:null, counts:null, saved:{}};
+var rows = {};             // rows[qid][optId] = {row, glyph, code, pct, input}
+var boxes = {};            // boxes[qid] = {wrap, cap}
+
+function validAnswers(a){
+  var out = {};
+  if(!a || typeof a !== 'object' || Array.isArray(a)) return out;
+  Q.forEach(function(q){ var v = a[q.id]; if(typeof v === 'string' && q.by[v]) out[q.id] = v; });
+  return out;
+}
+try{ answers = validAnswers(JSON.parse(localStorage.getItem(LS_KEY) || '{}')); }catch(e){ answers = {}; }
+function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(answers)); }catch(e){} }
+
+function chosen(qid){ var v = answers[qid]; return v ? QBY[qid].by[v] : null; }
+
+/* ---------- style object: your answers as functions ---------- */
+function sty(){
+  function o(id){ return chosen(id) || QBY[id].opts[0]; }
+  var s = {};
+  s.V = function(x){ return apply(o('vec'), s, x); };
+  s.M = function(x){ return apply(o('mat'), s, x); };
+  s.S = function(x){ return apply(o('sets'), s, x); };
+  s.eps = o('eps').tpl; s.phi = o('phi').tpl; s.empty = o('empty').tpl; s.E = o('E').tpl; s.qed = o('qed').tpl;
+  s.sub = function(a,b){ return apply(o('subset'), s, a, b); };
+  s.psub = function(a,b){ return apply(o('psubset'), s, a, b); };
+  s.set = function(a,b){ return apply(o('setb'), s, a, b); };
+  s.minus = function(a,b){ return apply(o('minus'), s, a, b); };
+  s.def = function(a,b){ return apply(o('def'), s, a, b); };
+  s.map = function(f,X,Y){ return apply(o('map'), s, f, X, Y); };
+  s.d = function(body,v){ return apply(o('d'), s, body, v); };
+  s.exp = function(x){ return apply(o('e'), s, x); };
+  s.le = function(a,b){ return apply(o('leq'), s, a, b); };
+  s.dots = function(a,b){ return apply(o('dots'), s, a, b); };
+  s.T = function(x){ return apply(o('transp'), s, x); };
+  s.mx = function(body){ return apply(o('bracket'), s, body); };
+  s.ip = function(a,b){ return apply(o('ip'), s, a, b); };
+  s.norm = function(x){ return apply(o('norm'), s, x); };
+  s.all = function(x,st){ return apply(o('quant'), s, x, st); };
+  s.P = o('P').tpl; s.normal = o('normal').tpl;
+  return s;
+}
+
+/* ---------- counting ---------- */
+function emptyTally(){ var T = {}; Q.forEach(function(q){ T[q.id] = {n:0, c:{}}; }); return T; }
+function addTo(T, a, d){
+  Q.forEach(function(q){ var v = a[q.id]; if(v && q.by[v]){ T[q.id].n += d; T[q.id].c[v] = (T[q.id].c[v] || 0) + d; } });
+}
+function tallyList(list){ var T = emptyTally(); list.forEach(function(a){ addTo(T, a, 1); }); return T; }
+// Everyone except this respondent: {T: per-question counts, n: number of respondents}
+function othersTally(){
+  if(demoOn && demo) return {T: tallyList(demo), n: demo.length};
+  if(store.counts){
+    var T = emptyTally();
+    Q.forEach(function(q){
+      var m = store.counts[q.id]; if(!m || typeof m !== 'object') return;
+      q.opts.forEach(function(o){ var c = Math.max(0, Math.floor(+m[o.id] || 0)); if(c){ T[q.id].c[o.id] = c; T[q.id].n += c; } });
+      var mine = store.saved[q.id];                       // the counters include my saved answer
+      if(mine && T[q.id].c[mine] > 0){ T[q.id].c[mine]--; T[q.id].n--; }
+    });
+    var total = Math.max(0, Math.floor(+store.counts._n || 0)) - (Object.keys(store.saved).length ? 1 : 0);
+    return {T: T, n: Math.max(0, total)};
+  }
+  return {T: tallyList(live), n: live.length};
+}
+function topOption(q, T){
+  var best = null, bc = 0;
+  q.opts.forEach(function(o){ var c = T[q.id].c[o.id] || 0; if(c > bc){ bc = c; best = o; } });
+  return best;
+}
+
+/* ---------- build the document once ---------- */
+function build(){
+  var doc = $('doc'), toc = $('toc');
+  SECS.forEach(function(name, si){
+    var sec = el('section'); sec.id = 'sec-' + (si+1);
+    var h = el('h2', 'sec'); h.innerHTML = '<span class="no">'+(si+1)+'</span><span>'+esc(name)+'</span>';
+    sec.appendChild(h);
+    Q.filter(function(q){ return q.sec === si; }).forEach(function(q){
+      var p = el('p', 'lead', fmt(q.lead.replace(/\{T:(\w+)\}/g, function(_, id){ return 'Table ' + QBY[id].num; }))); sec.appendChild(p);
+      var wrap = el('div', 'q'); wrap.id = 'q-' + q.id;
+      var tbl = el('div', 'tbl'); tbl.setAttribute('role', 'radiogroup'); tbl.setAttribute('aria-labelledby', 'cap-' + q.id);
+      tbl.appendChild(el('div', 'head', '<span></span><span>Method</span><span class="h-glyph">Glyph</span><span>Code</span><span class="h-pct">Share</span>'));
+      rows[q.id] = {};
+      q.opts.forEach(function(o){
+        var row = el('label', 'row'); row.htmlFor = 'in-'+q.id+'-'+o.id;
+        var input = el('input'); input.type = 'radio'; input.name = 'q-'+q.id; input.id = 'in-'+q.id+'-'+o.id; input.value = o.id;
+        input.dataset.q = q.id;
+        var mark = el('span', 'mark'), name = el('span', 'name', esc(o.name)), glyph = el('span', 'glyph'),
+            code = el('span', 'code'), pct = el('span', 'pct'), bar = el('span', 'bar');
+        row.appendChild(input); row.appendChild(mark); row.appendChild(name); row.appendChild(glyph);
+        row.appendChild(code); row.appendChild(pct); row.appendChild(bar);
+        tbl.appendChild(row);
+        rows[q.id][o.id] = {row:row, glyph:glyph, code:code, pct:pct, input:input};
+      });
+      wrap.appendChild(tbl);
+      var cap = el('p', 'cap'); cap.id = 'cap-' + q.id; wrap.appendChild(cap);
+      boxes[q.id] = {wrap:wrap, cap:cap};
+      sec.appendChild(wrap);
+    });
+    doc.appendChild(sec);
+    toc.appendChild(tocItem(si+1, name, 'sec-'+(si+1), si));
+  });
+  toc.appendChild(tocItem(SECS.length+1, 'You and everyone else', 'sec-results', null));
+  toc.appendChild(tocItem(SECS.length+2, 'Specimen', 'sec-specimen', null));
+  $('no-results').textContent = SECS.length+1; $('no-specimen').textContent = SECS.length+2;
+  $('cap-summary').textContent = 'Table ' + (Q.length+1) + ': Your choices next to the most common ones';
+  toc.appendChild(tocItem('A', 'Your preamble', 'sec-preamble', null));
+
+  // summary table rows
+  var tb = $('summary').querySelector('tbody');
+  Q.forEach(function(q){
+    var tr = el('tr'); tr.id = 'sum-' + q.id;
+    tr.innerHTML = '<td>'+esc(q.title)+'</td><td></td><td></td><td></td>';
+    tb.appendChild(tr);
+  });
+
+  doc.addEventListener('change', function(ev){
+    var inp = ev.target;
+    if(!inp || inp.type !== 'radio' || !inp.dataset.q) return;
+    answers[inp.dataset.q] = inp.value;
+    saveLocal(); scheduleSave(); refresh();
+  });
+}
+function tocItem(no, name, target, si){
+  var li = el('li'); if(si === null) li.className = 'sub';
+  var b = el('button', 'link'); b.type = 'button';
+  b.innerHTML = '<span class="tno">'+esc(no)+'</span>'+esc(name);
+  b.addEventListener('click', function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $(target).scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+  });
+  li.appendChild(b);
+  if(si !== null){
+    li.appendChild(el('span', 'dots'));
+    var ct = el('span', 'ct'); ct.id = 'toc-ct-' + si; li.appendChild(ct);
+    li.id = 'toc-li-' + si;
+  }
+  return li;
+}
+function setHTML(node, key, html){ if(node._k !== key){ node._k = key; node.innerHTML = html; } }
+function pc(x){ return Math.round(x*100) + '%'; }
+
+/* ---------- render everything that depends on answers or counts ---------- */
+function refresh(){
+  var s = sty();
+  var oth = othersTally(), Toth = oth.T, nOthers = oth.n;
+  var Tall = JSON.parse(JSON.stringify(Toth)); addTo(Tall, answers, 1);
+
+  Q.forEach(function(q){
+    var mine = answers[q.id], reveal = !!mine || showAll, n = Tall[q.id].n;
+    boxes[q.id].wrap.classList.toggle('reveal', reveal);
+    q.opts.forEach(function(o){
+      var r = rows[q.id][o.id], src = q.ex(o, s);
+      setHTML(r.glyph, src, tex(src));
+      setHTML(r.code, o.show || src, esc(o.show || src));
+      r.row.classList.toggle('sel', mine === o.id);
+      r.input.checked = mine === o.id;
+      var share = n ? (Tall[q.id].c[o.id] || 0) / n : 0;
+      r.row.style.setProperty('--p', reveal ? share.toFixed(4) : '0');
+      r.pct.textContent = reveal && n ? pc(share) : '';
+    });
+    boxes[q.id].cap.innerHTML = 'Table ' + q.num + ': ' + esc(q.cap) + (reveal ? ' <span class="n">(<i>n</i> = ' + n + ')</span>' : '');
+  });
+
+  // table of contents: answered / total per section
+  SECS.forEach(function(_, si){
+    var qs = Q.filter(function(q){ return q.sec === si; });
+    var k = qs.filter(function(q){ return answers[q.id]; }).length;
+    $('toc-ct-' + si).textContent = k + '/' + qs.length;
+    $('toc-li-' + si).classList.toggle('done', k === qs.length);
+  });
+
+  // author line
+  var a = $('authors');
+  if(store.state === 'connecting' && !demoOn) a.textContent = 'You and other respondents';
+  else if(nOthers === 0) a.textContent = 'You (the only respondent so far)';
+  else a.textContent = 'You and ' + nOthers + ' other respondent' + (nOthers === 1 ? '' : 's');
+
+  renderResults(s, Toth);
+  renderSpecimen(s);
+  $('preamble').textContent = preamble();
+  renderStatus();
+}
+
+function renderResults(s, Toth){
+  var answered = Q.filter(function(q){ return answers[q.id]; });
+  var comp = [];
+  Q.forEach(function(q){
+    var tr = $('sum-' + q.id), td = tr.children, mine = chosen(q.id), n = Toth[q.id].n;
+    var top = (mine || showAll) && n ? topOption(q, Toth) : null;
+    var mineSrc = mine ? q.ex(mine, s) : '';
+    setHTML(td[1], 'm' + mineSrc, mine ? tex(mineSrc) : '—');
+    td[1].className = mine ? '' : 'dim';
+    var topSrc = top ? q.ex(top, s) : '';
+    setHTML(td[2], 't' + topSrc, top ? tex(topSrc) : '—');
+    td[2].className = top ? '' : 'dim';
+    if(mine && n){
+      var share = (Toth[q.id].c[mine.id] || 0) / n;
+      td[3].textContent = pc(share);
+      td[3].className = '';
+      tr.className = top && top.id === mine.id ? 'same' : '';
+      comp.push({q:q, share:share});
+    } else { td[3].textContent = '—'; td[3].className = 'dim'; tr.className = ''; }
+  });
+
+  var out;
+  if(!answered.length){
+    out = 'You have not answered anything yet. Answer any question and a comparison with the other respondents will appear here.';
+  } else if(!comp.length){
+    out = 'You answered ' + answered.length + ' of ' + Q.length + ' questions. Nobody else has responded yet, so there is nothing to compare with; Table ' + (Q.length+1) + ' fills in as others answer.';
+  } else {
+    var avg = comp.reduce(function(a, c){ return a + c.share; }, 0) / comp.length;
+    var hi = comp.reduce(function(a, c){ return c.share > a.share ? c : a; });
+    var lo = comp.reduce(function(a, c){ return c.share < a.share ? c : a; });
+    var same = comp.filter(function(c){ var tp = topOption(c.q, Toth); return tp && tp.id === answers[c.q.id]; }).length;
+    out = 'You answered ' + answered.length + ' of ' + Q.length + ' questions, and on ' + same + ' of them you picked the most common option. On average, '
+      + pc(avg) + ' of the other respondents made the same choice as you.';
+    if(comp.length > 1 && hi.q !== lo.q){
+      out += ' Your most mainstream choice is in Table ' + hi.q.num + ' (' + hi.q.title + ', ' + pc(hi.share) + '); your rarest is in Table '
+        + lo.q.num + ' (' + lo.q.title + ', ' + pc(lo.share) + ').';
+    }
+  }
+  if(answers.subset === 'subset' && answers.psubset === 'subset'){
+    out += ' Also, you picked the same symbol in Tables ' + QBY.subset.num + ' and ' + QBY.psubset.num + ', so your $\\subset$ means both subset and proper subset, and readers have to tell from context.';
+  }
+  setHTML($('results-text'), out, fmt(out));
+}
+
+function renderSpecimen(s){
+  var R = s.S('R'), x = s.V('x'), X = s.V('X'), A = s.M('A'), e = s.eps;
+  var Se = 'S_{'+e+'}', S2 = 'S_{2'+e+'}';
+  var quad = s.T(x) + ' ' + A + ' ' + x;
+  var html = '';
+  html += '<p class="thm"><b>Definition 1.</b>' + fmt('Let $$'+A+' = '+s.mx('a & b \\\\ b & c')+' \\in '+R+'^{2 \\times 2}$$ be positive definite. For $'+e+' > 0$, define $$'
+    + s.def(Se, s.set(x+' \\in '+R+'^2', s.le(quad, e))) + '.$$') + '</p>';
+  html += '<p class="thm"><b>Theorem 1.</b><span class="it">' + fmt('For every $'+e+' > 0$ the following hold.') + '</span></p><ol class="items">';
+  html += '<li><span>(i)</span><span>' + fmt('$'+s.psub(Se,S2)+'$; that is, $'+s.sub(Se,S2)+'$ and $'+s.minus(S2,Se)+' \\neq '+s.empty+'$.') + '</span></li>';
+  html += '<li><span>(ii)</span><span>' + fmt('If $'+s.dots(x+'_1', x+'_n')+' \\in '+Se+'$, then $\\frac{1}{n} \\sum_{i=1}^{n} '+x+'_i \\in '+Se+'$.') + '</span></li>';
+  html += '<li><span>(iii)</span><span>' + fmt('If $'+s.map(s.phi, R+'^2', R)+'$ is bounded and measurable and $'+X+' \\sim '+s.normal+'('+s.V('0')+', '+s.M('I')+')$, then $$'
+    + s.E+'['+s.phi+'('+X+')] = \\frac{1}{2\\pi} \\int_{'+R+'^2} '
+    + s.d(s.phi+'('+x+')\\, '+s.exp('-'+s.ip(x,x)+'/2'), x) + '.$$') + '</span></li>';
+  html += '<li><span>(iv)</span><span>' + fmt('With $'+X+'$ as in (iii), $'+s.all('r > 0', s.P+'('+s.le(s.norm(X),'r')+') = 1 - '+s.exp('-r^2/2'))+'$.') + '</span></li></ol>';
+  html += '<p class="thm"><i class="lbl">Proof.</i>Left to the reader.<span class="qed">' + tex(s.qed) + '</span></p>';
+  setHTML($('specimen'), html, html);
+}
+
+/* ---------- preamble generator ---------- */
+function preamble(){
+  var pk = ['amsmath','amssymb','amsthm'], extra = [], defs = [], notes = [], s = sty();
+  Q.forEach(function(q){
+    var o = chosen(q.id); if(!o) return;
+    if(q.pre) defs = defs.concat(q.pre(o));
+    if(q.pk){ var p = q.pk(o); if(p && extra.indexOf(p) < 0) extra.push(p); }
+    if(q.note) notes.push('% ' + q.title + ': ' + q.ex(o, s));
+  });
+  if(!defs.length && !notes.length) return '% No macros yet. Answer a few questions and the matching definitions appear here.';
+  var out = ['% Generated from your answers to the LaTeX math typesetting survey', '\\usepackage{'+pk.join(',')+'}'];
+  extra.forEach(function(p){ out.push('\\usepackage{'+p+'}'); });
+  if(defs.length){ out.push(''); out = out.concat(defs); }
+  if(notes.length){ out.push(''); out.push('% Conventions not captured by a macro'); out = out.concat(notes); }
+  return out.join('\n');
+}
+
+/* ---------- status footnote ---------- */
+function renderStatus(){
+  var txt;
+  if(demoOn) txt = 'Sample mode is on; the counts are randomly generated, not real responses.';
+  else if(store.state === 'connecting') txt = 'Connecting to the shared counts.';
+  else if(store.state === 'slow') txt = 'The shared counts have not answered yet, so the numbers shown may be out of date.';
+  else if(store.state === 'local') txt = 'The shared counts cannot be reached here, so only your own choices are shown. Your answers are still kept on this device.';
+  else if(store.readonly) txt = 'You can see everyone’s counts, but your access level cannot write, so your answers stay on this device and are not counted.';
+  else txt = 'Connected. Your answers are included in the counts.';
+  $('status').textContent = txt;
+  $('demo-on').hidden = demoOn;
+  $('demo-banner').hidden = !demoOn;
+}
+
+/* ---------- shared store ----------
+   Two back ends, same page:
+   - inside a Claude artifact, the artifact's own database (one document per respondent);
+   - anywhere else (e.g. GitHub Pages), Firebase: one private document per respondent in
+     `responses/<uid>` plus one public counter document `stats/counts`, kept in step by a transaction.
+   With neither, the page still works and shows only your own choices. */
+var saveTimer = null, saving = Promise.resolve(), lastSaved = null;
+function scheduleSave(){
+  if(!store.save || store.readonly) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+function flush(){
+  var body = JSON.stringify(answers);
+  if(body === lastSaved) return;
+  lastSaved = body;
+  saving = saving.then(function(){ return store.save(JSON.parse(body)); }).catch(function(err){
+    var code = err && err.code;
+    if(code === 'invalid_argument' || code === 'permission-denied'){ store.readonly = true; renderStatus(); }
+    else { lastSaved = null; }
+  });
+}
+// Reconcile what the server has for this respondent with what this device has.
+function adopt(mine){
+  if(!Object.keys(answers).length && Object.keys(mine).length){
+    answers = mine; saveLocal(); lastSaved = JSON.stringify(answers); refresh();
+  } else {
+    lastSaved = JSON.stringify(mine);
+    if(JSON.stringify(answers) !== lastSaved) scheduleSave();
+  }
+}
+function goLocal(){ store.state = 'local'; refresh(); }
+
+function connect(){
+  var framed = false;
+  try{ framed = window.self !== window.top; }catch(e){ framed = true; }
+  var tries = 0;
+  (function wait(){
+    var c = window.claude;
+    if(c && typeof c.use === 'function') return connectClaude(c);
+    if(framed && ++tries < 20) return setTimeout(wait, 100);   // an artifact's runtime may arrive a moment late
+    if(FIREBASE_CONFIG) return connectFirebase(FIREBASE_CONFIG);
+    goLocal();
+  })();
+}
+
+function connectClaude(c){
+  Promise.all([c.use('db'), c.use('user')]).then(function(r){
+    var db = r[0], user = r[1];
+    if(!db) return goLocal();
+    var idP = user ? Promise.resolve(user.id()).catch(function(){ return null; }) : Promise.resolve(null);
+    return idP.then(function(uid){
+      store.uid = uid || null;
+      var slow = setTimeout(function(){ if(store.state === 'connecting'){ store.state = 'slow'; refresh(); } }, 10000);
+      db.collection('responses').onSnapshot(function(snap){
+        if(!snap.metadata || !snap.metadata.fromCache){ clearTimeout(slow); }
+        var list = [];
+        snap.docs.forEach(function(d){
+          if(store.uid && d.id === store.uid) return;
+          var data = d.data() || {}, a = validAnswers(data.a);
+          if(Object.keys(a).length) list.push(a);
+        });
+        live = list;
+        if(!snap.metadata || !snap.metadata.fromCache || store.state === 'connecting') store.state = 'live';
+        refresh();
+      }, function(){ clearTimeout(slow); goLocal(); });
+      if(!store.uid){ store.readonly = true; renderStatus(); return; }
+      var doc = db.doc('responses/' + store.uid);
+      store.save = function(next){ return doc.set({a: next, k: Object.keys(next).length, t: Date.now()}); };
+      return doc.get().then(function(snap){
+        adopt(snap.exists ? validAnswers((snap.data() || {}).a) : {});
+      }).catch(function(){ adopt({}); });
+    });
+  }).catch(goLocal);
+}
+
+function connectFirebase(cfg){
+  var base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK + '/';
+  Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]).then(function(m){
+    var app = m[0].initializeApp(cfg), auth = m[1].getAuth(app), fs = m[2], db = fs.getFirestore(app);
+    var countsRef = fs.doc(db, 'stats', 'counts');
+    var slow = setTimeout(function(){ if(store.state === 'connecting'){ store.state = 'slow'; refresh(); } }, 10000);
+    fs.onSnapshot(countsRef, function(snap){
+      clearTimeout(slow);
+      store.counts = (snap.exists() && snap.data()) || {};
+      store.state = 'live';
+      refresh();
+    }, function(){ clearTimeout(slow); goLocal(); });
+
+    return m[1].signInAnonymously(auth).then(function(cred){
+      store.uid = cred.user.uid;
+      var ref = fs.doc(db, 'responses', store.uid);
+      // One transaction: rewrite my document and move the public counters by the difference.
+      store.save = function(next){
+        return fs.runTransaction(db, function(tx){
+          return tx.get(ref).then(function(snap){
+            var prev = snap.exists() ? validAnswers((snap.data() || {}).a) : {};
+            var inc = {}, changed = false;
+            Q.forEach(function(q){
+              var p = prev[q.id], n = next[q.id];
+              if(p === n) return;
+              inc[q.id] = {}; changed = true;
+              if(p) inc[q.id][p] = fs.increment(-1);
+              if(n) inc[q.id][n] = fs.increment(1);
+            });
+            var had = Object.keys(prev).length > 0, has = Object.keys(next).length > 0;
+            if(had !== has){ inc._n = fs.increment(has ? 1 : -1); changed = true; }
+            tx.set(ref, {a: next, k: Object.keys(next).length, t: fs.serverTimestamp()});
+            if(changed) tx.set(countsRef, inc, {merge: true});
+          });
+        }).then(function(){ store.saved = next; refresh(); });
+      };
+      return fs.getDoc(ref).then(function(snap){
+        store.saved = snap.exists() ? validAnswers((snap.data() || {}).a) : {};
+        refresh();
+        adopt(store.saved);
+      });
+    }).catch(function(){ store.readonly = true; renderStatus(); });
+  }).catch(goLocal);
+}
+
+/* ---------- sample data: clearly labelled, never written anywhere ---------- */
+function makeDemo(){
+  var seed = 20261202;
+  function rnd(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }
+  var list = [];
+  for(var i = 0; i < 137; i++){
+    var a = {};
+    Q.forEach(function(q){
+      if(rnd() < 0.06) return;
+      var total = q.opts.reduce(function(sum, o){ return sum + o.w; }, 0), r = rnd() * total;
+      for(var j = 0; j < q.opts.length; j++){ r -= q.opts[j].w; if(r <= 0){ a[q.id] = q.opts[j].id; break; } }
+    });
+    list.push(a);
+  }
+  return list;
+}
+function syncDemo(){
+  demoOn = location.hash === '#demo';
+  if(demoOn && !demo) demo = makeDemo();
+  refresh();
+}
+
+/* ---------- wiring ---------- */
+Array.prototype.forEach.call(document.querySelectorAll('[data-fmt]'), function(n){ n.innerHTML = fmt(n.getAttribute('data-fmt').replace('{N}', Q.length)); });
+(function(){
+  var d = new Date(), M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('today').textContent = M[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+})();
+build();
+$('show-all').addEventListener('change', function(){ showAll = this.checked; refresh(); });
+$('demo-on').addEventListener('click', function(){ location.hash = 'demo'; });
+$('demo-off').addEventListener('click', function(){ location.hash = ''; });
+window.addEventListener('hashchange', syncDemo);
+$('copy').addEventListener('click', function(){
+  var btn = this, text = $('preamble').textContent;
+  function done(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = 'Copy'; }, 1800); }
+  function fallback(){
+    var r = document.createRange(); r.selectNodeContents($('preamble'));
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    done('Selected. Press Ctrl/⌘ + C');
+  }
+  try{ navigator.clipboard.writeText(text).then(function(){ done('Copied'); }, fallback); }catch(e){ fallback(); }
+});
+(function(){
+  var armed = null, btn = $('reset');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      btn.textContent = 'Clear everything? Click again to confirm';
+      armed = setTimeout(function(){ armed = null; btn.textContent = 'Clear my answers'; }, 3500);
+      return;
+    }
+    clearTimeout(armed); armed = null; btn.textContent = 'Clear my answers';
+    answers = {}; saveLocal(); scheduleSave(); refresh();
+  });
+})();
+syncDemo();
+connect();
+})();
+</script>
+</body>
+</html>
