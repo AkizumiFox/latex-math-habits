@@ -806,7 +806,7 @@ var L = {
   resSubset: function(a, b){ return ' Also, you picked the same symbol in Tables ' + a + ' and ' + b + ', so your $\\subset$ means both subset and proper subset, and readers have to tell from context.'; },
   specIntro: 'The passage below has no mathematical importance. It uses about half of the questions at once and is typeset according to your answers. Questions you have not answered yet use the first option in their table.',
   spDef: 'Definition 1.', spThm: 'Theorem 1.', spProof: 'Proof.', spLeft: 'Left to the reader.',
-  spDefBody: function(A, e, S){ return 'Let $$' + A + '$$ be positive definite. For $' + e + ' > 0$, define $$' + S + '.$$'; },
+  spDefBody: function(A, e, S, Smax){ return 'Let $$' + A + '$$ be positive definite. For $' + e + ' > 0$, define $$' + S + '.$$ Furthermore, define $$' + Smax + '.$$'; },
   spThmBody: function(e){ return 'For every $' + e + ' > 0$ the following hold.'; },
   sp1: function(a, b, c){ return '$' + a + '$; that is, $' + b + '$ and $' + c + '$.'; },
   sp2: function(a, b){ return 'If $' + a + '$, then $' + b + '$.'; },
@@ -935,6 +935,7 @@ function sty(){
   s.S = function(x){ return apply(o('sets'), s, x); };
   s.eps = o('eps').tpl; s.phi = o('phi').tpl; s.empty = o('empty').tpl; s.E = o('E').tpl; s.qed = o('qed').tpl;
   s.P = o('P').tpl; s.normal = o('normal').tpl;
+  s.wordsub = function(a,b){ return apply(o('wordsub'), s, a, b); };
   s.sub = function(a,b){ return apply(o('subset'), s, a, b); };
   s.psub = function(a,b){ return apply(o('psubset'), s, a, b); };
   s.set = function(a,b){ return apply(o('setb'), s, a, b); };
@@ -1166,17 +1167,22 @@ function renderResults(s, Toth){
 function renderSpecimen(s){
   var R = s.S('R'), x = s.V('x'), X = s.V('X'), A = s.M('A'), e = s.eps;
   var Se = 'S_{'+e+'}', S2 = 'S_{2'+e+'}';
+  var Smax = s.wordsub('S', 'max').replace('_{', '_{'+e+',');
+  var maxDef = s.def(Smax, s.set(x+' \\in '+R+'^2',quad+' = '+e));
   var quad = s.T(x) + ' ' + A + ' ' + x;
   var html = '';
   html += '<p class="thm"><b>'+esc(tx('spDef'))+'</b>' + fmt(tx('spDefBody',
       A+' = '+s.mx('a & b \\\\ b & c')+' \\in '+R+'^{2 \\times 2}', e,
-      s.def(Se, s.set(x+' \\in '+R+'^2', s.le(quad, e))))) + '</p>';
+      s.def(Se, s.set(x+' \\in '+R+'^2', s.le(quad, e))), maxDef)) + '</p>';
   html += '<p class="thm"><b>'+esc(tx('spThm'))+'</b><span class="it">' + fmt(tx('spThmBody', e)) + '</span></p><ol class="items">';
   html += '<li><span>(i)</span><span>' + fmt(tx('sp1', s.psub(Se,S2), s.sub(Se,S2), s.minus(S2,Se)+' \\neq '+s.empty)) + '</span></li>';
   html += '<li><span>(ii)</span><span>' + fmt(tx('sp2', s.dots(x+'_1', x+'_n')+' \\in '+Se, '\\frac{1}{n} \\sum_{i=1}^{n} '+x+'_i \\in '+Se)) + '</span></li>';
   html += '<li><span>(iii)</span><span>' + fmt(tx('sp3', s.map(s.phi, R+'^2', R), X+' \\sim '+s.normal+'('+s.V('0')+', '+s.M('I')+')',
       s.E+'['+s.phi+'('+X+')] = \\frac{1}{2\\pi} \\int_{'+R+'^2} ' + s.d(s.phi+'('+x+')\\, '+s.exp('-'+s.ip(x,x)+'/2'), x))) + '</span></li>';
-  html += '<li><span>(iv)</span><span>' + fmt(tx('sp4', X, s.all('r > 0', s.P+'('+s.le(s.norm(X),'r')+') = 1 - '+s.exp('-r^2/2')))) + '</span></li></ol>';
+  html += '<li><span>(iv)</span><span>' + fmt(tx('sp4', X, s.all('r > 0', s.P+'('+s.le(s.norm(X),'r')+') = 1 - '+s.exp('-r^2/2')))) + '</span></li>';
+  html += '<li><span>(v)</span><span>'  + fmt('$'+Smax+' \\neq '+s.empty+'$, $' + s.psub(Smax, Se)+'$.')
+  + '</span></li>';
+  html += '</ol>'
   html += '<p class="thm"><i class="lbl">'+esc(tx('spProof'))+'</i>'+esc(tx('spLeft'))+'<span class="qed">' + tex(s.qed) + '</span></p>';
   setHTML($('specimen'), html, html);
 }
