@@ -108,7 +108,7 @@ h2.sec .no{flex:none}
 /* question = booktabs table */
 .q{margin:1.1rem 0 1.8rem}
 .tbl{border-top:.09em solid var(--ink);border-bottom:.09em solid var(--ink);margin-top:.9rem}
-.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.4fr) 6.6em;column-gap:.8em;align-items:center;padding:.4em .4em}
+.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.32fr) minmax(0,.96fr) minmax(0,1.3fr) 6.6em;column-gap:.8em;align-items:center;padding:.4em .4em}
 .head{border-bottom:.05em solid var(--ink);padding-top:.3em;padding-bottom:.3em}
 .head .h-glyph{text-align:center}
 .head .h-pct{text-align:right}
@@ -579,10 +579,10 @@ var Q = [
   lead:'The set of all real matrices with $m$ rows and $n$ columns. The reals in this table follow your answer in {T:sets}.',
   ex:function(o,s){ return apply(o,s,s.S('R')); }, note:true,
   opts:[
-   {id:'times', name:'Exponent with a times sign', tpl:'#1^{m \\times n}', w:70},
-   {id:'M', name:'Italic M with a subscript', tpl:'M_{m \\times n}(#1)', w:16},
-   {id:'Mat', name:'A named operator', tpl:'\\operatorname{Mat}_{m \\times n}(#1)', w:8},
-   {id:'comma', name:'Exponent with a comma', tpl:'#1^{m,n}', w:6}]},
+   {id:'times', name:'Exponent, times sign', tpl:'#1^{m \\times n}', w:70},
+   {id:'M', name:'M with a subscript', tpl:'M_{m \\times n}(#1)', w:16},
+   {id:'Mat', name:'Named operator', tpl:'\\operatorname{Mat}_{m \\times n}(#1)', w:8},
+   {id:'comma', name:'Exponent, comma', tpl:'#1^{m,n}', w:6}]},
  {id:'ip', sec:3, title:'Inner product', cap:'Ways to typeset an inner product',
   lead:'The inner product of two vectors. Typing `<` and `>` gives inequality signs, which differ from angle brackets in both shape and spacing.',
   ex:function(o,s){ return apply(o,s,s.V('u'),s.V('v')); },
