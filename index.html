@@ -108,7 +108,7 @@ h2.sec .no{flex:none}
 /* question = booktabs table */
 .q{margin:1.1rem 0 1.8rem}
 .tbl{border-top:.09em solid var(--ink);border-bottom:.09em solid var(--ink);margin-top:.9rem}
-.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.7fr) 3.1em;column-gap:.8em;align-items:center;padding:.4em .4em}
+.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.32fr) minmax(0,.66fr) minmax(0,1.5fr) 7.2em;column-gap:.8em;align-items:center;padding:.4em .4em}
 .head{border-bottom:.05em solid var(--ink);padding-top:.3em;padding-bottom:.3em}
 .head .h-glyph{text-align:center}
 .head .h-pct{text-align:right}
@@ -123,12 +123,15 @@ h2.sec .no{flex:none}
 .name{text-align:left;overflow-wrap:anywhere;line-height:1.25}
 .glyph{text-align:center;font-size:1.1em;min-width:0;overflow-x:auto;overflow-y:hidden}
 .code{font-family:var(--mono);font-size:.95em;overflow-wrap:anywhere;min-width:0;line-height:1.3}
-.pct{text-align:right;color:var(--muted);opacity:0;transition:opacity .3s}
+/* share of answers: a small filled rule next to the percentage, inside the row it belongs to */
+.share{display:flex;align-items:center;justify-content:flex-end;gap:.55em;opacity:0;transition:opacity .3s}
+.track{flex:none;width:4em;height:.5em;display:block}
+.bar{display:block;height:100%;width:0;background:var(--muted);opacity:.6;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.pct{flex:none;min-width:2.6em;text-align:right;color:var(--muted)}
 .row.sel .pct{color:var(--accent);font-weight:700}
-.bar{position:absolute;left:.4em;bottom:0;height:2px;width:0;background:var(--muted);opacity:.55;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .row.sel .bar{background:var(--accent);opacity:1}
-.q.reveal .pct{opacity:1}
-.q.reveal .bar{width:calc((100% - .8em) * var(--p,0))}
+.q.reveal .share{opacity:1}
+.q.reveal .bar{width:calc(100% * var(--p,0))}
 .cap{text-align:center;text-indent:0;margin-top:.7rem;font-size:.96rem;hyphens:manual}
 .cap .n{color:var(--muted)}
 
@@ -175,7 +178,7 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
 @media (max-width:600px){
   .head{display:none}
   .row{grid-template-columns:1.3em minmax(0,1fr) auto;grid-template-areas:"mark glyph pct" ". name name" ". code code";row-gap:.14em;padding:.6em .4em}
-  .mark{grid-area:mark}.glyph{grid-area:glyph;text-align:left;font-size:1.2em}.pct{grid-area:pct}
+  .mark{grid-area:mark}.glyph{grid-area:glyph;text-align:left;font-size:1.2em}.share{grid-area:pct}
   .name{grid-area:name;font-size:.95em}.code{grid-area:code;font-size:.9em;color:var(--muted)}
   .row.sel .code{color:inherit}
   .row+.row{border-top:.03em solid var(--hair)}
@@ -183,7 +186,7 @@ table.bt tr.same td:last-child{color:var(--accent);font-weight:700}
   .maketitle h1{font-size:1.5rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .bar,.pct,.row,.switch .knob{transition:none}
+  .bar,.share,.row,.switch .knob{transition:none}
   html{scroll-behavior:auto}
 }
 </style>
@@ -987,9 +990,10 @@ function build(){
         var input = el('input'); input.type = 'radio'; input.name = 'q-'+q.id; input.id = 'in-'+q.id+'-'+o.id; input.value = o.id;
         input.dataset.q = q.id;
         var mark = el('span', 'mark'), name = el('span', 'name', esc(oName(q, o))), glyph = el('span', 'glyph'),
-            code = el('span', 'code'), pct = el('span', 'pct'), bar = el('span', 'bar');
+            code = el('span', 'code'), share = el('span', 'share'), track = el('span', 'track'), pct = el('span', 'pct');
+        track.appendChild(el('span', 'bar')); share.appendChild(track); share.appendChild(pct);
         row.appendChild(input); row.appendChild(mark); row.appendChild(name); row.appendChild(glyph);
-        row.appendChild(code); row.appendChild(pct); row.appendChild(bar);
+        row.appendChild(code); row.appendChild(share);
         tbl.appendChild(row);
         rows[q.id][o.id] = {row:row, glyph:glyph, code:code, pct:pct, input:input};
       });
