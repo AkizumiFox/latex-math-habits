@@ -108,7 +108,7 @@ h2.sec .no{flex:none}
 /* question = booktabs table */
 .q{margin:1.1rem 0 1.8rem}
 .tbl{border-top:.09em solid var(--ink);border-bottom:.09em solid var(--ink);margin-top:.9rem}
-.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.32fr) minmax(0,.66fr) minmax(0,1.5fr) 7.2em;column-gap:.8em;align-items:center;padding:.4em .4em}
+.head,.row{display:grid;grid-template-columns:1.3em minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.4fr) 6.6em;column-gap:.8em;align-items:center;padding:.4em .4em}
 .head{border-bottom:.05em solid var(--ink);padding-top:.3em;padding-bottom:.3em}
 .head .h-glyph{text-align:center}
 .head .h-pct{text-align:right}
@@ -125,7 +125,7 @@ h2.sec .no{flex:none}
 .code{font-family:var(--mono);font-size:.95em;overflow-wrap:anywhere;min-width:0;line-height:1.3}
 /* share of answers: a small filled rule next to the percentage, inside the row it belongs to */
 .share{display:flex;align-items:center;justify-content:flex-end;gap:.55em;opacity:0;transition:opacity .3s}
-.track{flex:none;width:4em;height:.5em;display:block}
+.track{flex:none;width:3.4em;height:.5em;display:block}
 .bar{display:block;height:100%;width:0;background:var(--muted);opacity:.6;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .pct{flex:none;min-width:2.6em;text-align:right;color:var(--muted)}
 .row.sel .pct{color:var(--accent);font-weight:700}
@@ -337,11 +337,12 @@ var Q = [
  {id:'sets', sec:0, title:'Number sets', cap:'Ways to typeset the real numbers',
   lead:'Blackboard bold began as a way to imitate printed bold on a blackboard and then became the norm, though both still appear in print.',
   ex:function(o,s){ return apply(o,s,'R'); },
-  pre:function(o){ return (o.id === 'stack' ? ['R','N'] : ['R','Z','Q','N']).map(function(c){ return nc(c,0,t(o.tpl,c)); }); },
+  pre:function(o){ if(o.id === 'Re') return [nc('R',0,'\\Re')]; return (o.id === 'stack' ? ['R','N'] : ['R','Z','Q','N']).map(function(c){ return nc(c,0,t(o.tpl,c)); }); },
   opts:[
    {id:'bb', name:'Blackboard bold', tpl:'\\mathbb{#1}', w:88},
    {id:'bf', name:'Bold', tpl:'\\mathbf{#1}', w:9},
-   {id:'stack', name:'Stacked letters', tpl:'\\mathrm{I\\!#1}', w:3}]},
+   {id:'stack', name:'Stacked letters', tpl:'\\mathrm{I\\!#1}', w:3},
+   {id:'Re', name:'Fraktur \\Re', tpl:function(s,x){ return x === 'R' ? '\\Re' : '\\mathfrak{'+x+'}'; }, w:2}]},
  {id:'eps', sec:0, title:'Epsilon', cap:'The shape of epsilon',
   lead:'One Greek letter, two shapes: `\\epsilon` and `\\varepsilon`.',
   ex:function(o){ return o.tpl + ' > 0'; },
@@ -574,6 +575,14 @@ var Q = [
   opts:[
    {id:'p', name:'Round', tpl:'\\begin{pmatrix} #1 \\end{pmatrix}', w:45},
    {id:'b', name:'Square', tpl:'\\begin{bmatrix} #1 \\end{bmatrix}', w:55}]},
+ {id:'matspace', sec:3, title:'Matrix space', cap:'The space of real matrices of a given size',
+  lead:'The set of all real matrices with $m$ rows and $n$ columns. The reals in this table follow your answer in {T:sets}.',
+  ex:function(o,s){ return apply(o,s,s.S('R')); }, note:true,
+  opts:[
+   {id:'times', name:'Exponent with a times sign', tpl:'#1^{m \\times n}', w:70},
+   {id:'M', name:'Italic M with a subscript', tpl:'M_{m \\times n}(#1)', w:16},
+   {id:'Mat', name:'A named operator', tpl:'\\operatorname{Mat}_{m \\times n}(#1)', w:8},
+   {id:'comma', name:'Exponent with a comma', tpl:'#1^{m,n}', w:6}]},
  {id:'ip', sec:3, title:'Inner product', cap:'Ways to typeset an inner product',
   lead:'The inner product of two vectors. Typing `<` and `>` gives inequality signs, which differ from angle brackets in both shape and spacing.',
   ex:function(o,s){ return apply(o,s,s.V('u'),s.V('v')); },
@@ -643,7 +652,8 @@ var Q = [
    {id:'bracket', name:'Backslash brackets', tpl:'x^2', show:'\\[ x^2 \\]', w:45},
    {id:'dollars', name:'Double dollar signs', tpl:'x^2', show:'$$ x^2 $$', w:30},
    {id:'equation', name:'Starred equation', tpl:'x^2', show:'\\begin{equation*} x^2 \\end{equation*}', w:15},
-   {id:'align', name:'Starred align', tpl:'x^2', show:'\\begin{align*} x^2 \\end{align*}', w:10}]},
+   {id:'align', name:'Starred align', tpl:'x^2', show:'\\begin{align*} x^2 \\end{align*}', w:10},
+   {id:'displaymath', name:'The displaymath environment', tpl:'x^2', show:'\\begin{displaymath} x^2 \\end{displaymath}', w:5}]},
  {id:'args', sec:5, title:'Braces', cap:'Braces around single-token arguments',
   lead:'A single-token argument does not need braces.',
   ex:function(o){ return o.tpl; },
@@ -678,7 +688,7 @@ var ZH = {
   mat: ['矩陣','矩陣的寫法','矩陣通常已經是大寫字母了，還需要加粗嗎？',
         {plain:'斜體大寫', mathbf:'粗正體', bm:'粗斜體'}],
   sets: ['數集','實數集的寫法','黑板粗體原本是在黑板上模仿印刷粗體的寫法，後來反而成了主流，不過兩種在印刷品裡都還看得到。',
-        {bb:'黑板粗體', bf:'粗體', stack:'疊字'}],
+        {bb:'黑板粗體', bf:'粗體', stack:'疊字', Re:'Fraktur 字體的 \\Re'}],
   eps: ['epsilon','epsilon 的字形','同一個希臘字母有兩種字形：`\\epsilon` 和 `\\varepsilon`。',
         {plain:'預設字形', 'var':'變體字形'}],
   phi: ['phi','phi 的字形','另一個有兩種字形的字母。',
@@ -737,6 +747,8 @@ var ZH = {
         {star:'星號', dagger:'短劍號', H:'斜體 H', sf:'無襯線 H'}],
   bracket: ['矩陣括號','矩陣的括號','矩陣用圓括號還是方括號？',
         {p:'圓括號', b:'方括號'}],
+  matspace: ['矩陣空間','固定大小的實矩陣空間','所有 $m$ 列 $n$ 行實矩陣構成的集合。表裡的實數集會跟著你在{T:sets} 的選擇改變。',
+        {times:'指數用乘號', M:'斜體 M 加下標', Mat:'具名運算子', comma:'指數用逗號'}],
   ip: ['內積','內積的寫法','兩個向量的內積。直接打 `<` 和 `>` 排出來的是不等號，形狀和間距都和角括號不同。',
         {angle:'角括號', transp:'寫成轉置相乘', cdot:'一個點', lt:'不等號', paren:'圓括號'}],
   norm: ['範數','向量範數的寫法','向量的範數。連打兩條直線的話，會被排成兩條各自獨立的絕對值直線。',
@@ -752,7 +764,7 @@ var ZH = {
   inl: ['行內數學','行內數學的定界符','這一節的差別只存在於原始碼：同一張表裡的每個選項，排出來完全一樣。先從行內數學開始。',
         {dollar:'錢字號', paren:'反斜線加圓括號'}],
   disp: ['展示數學','無編號展示數學的定界符','沒有編號的展示數學。兩個錢字號是 plain TeX 的寫法，LaTeX 的指南一般不建議使用。',
-        {bracket:'反斜線加方括號', dollars:'兩個錢字號', equation:'加星號的 equation', align:'加星號的 align'}],
+        {bracket:'反斜線加方括號', dollars:'兩個錢字號', equation:'加星號的 equation', align:'加星號的 align', displaymath:'displaymath 環境'}],
   args: ['大括號','單一記號引數的大括號','引數只有一個記號的時候，可以不加大括號。',
         {braces:'一律加大括號', none:'不加', spaces:'用空格隔開'}],
   arrow: ['箭頭的名字','右箭頭的指令名稱','同一個箭頭有兩個名字。',
@@ -774,7 +786,7 @@ var L = {
   authorsN: function(n){ return 'You and ' + n + ' other respondent' + (n === 1 ? '' : 's'); },
   date: function(d){ return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); },
   abstractH: 'Abstract',
-  abs1: function(n){ return 'The same mathematical symbol rarely leaves two people’s keyboards as the same $\\LaTeX$. This survey collects ' + n + ' places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you actually type. Once you answer, the table shows how everyone answered.'; },
+  abs1: function(n){ return 'The same mathematical symbol rarely leaves two people’s keyboards as the same $\\LaTeX$. This survey collects ' + n + ' places where habits diverge. Each question is a table listing a few ways to typeset one thing: what the method is called, what it looks like, and its source. Pick the one you type most often. If it depends on the context, or you have no habit, skip the question; clicking your choice again clears it. Once you answer, the table shows how everyone answered.'; },
   abs2: 'Your choices are applied at once to the later tables, to the specimen at the end, and to a preamble you can paste into your own document. Answers are anonymous{1}, and the counts update live as others respond{2}.',
   showAll: 'Show the counts before I answer',
   contents: 'Contents',
@@ -829,7 +841,7 @@ var L = {
   authorsN: function(n){ return '你，以及其他 ' + n + ' 位作答者'; },
   date: function(d){ return d.getFullYear() + ' 年 ' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日'; },
   abstractH: '摘要',
-  abs1: function(n){ return '同一個數學符號，每個人打出來的 $\\LaTeX$ 往往不一樣。這份問卷整理了 ' + n + ' 個常見的分歧點：每一題是一張表，列出幾種寫法的名稱、排出來的樣子和原始碼，請選你平常實際在用的那一種。選完之後，該題會顯示所有作答者的分布。'; },
+  abs1: function(n){ return '同一個數學符號，每個人打出來的 $\\LaTeX$ 往往不一樣。這份問卷整理了 ' + n + ' 個常見的分歧點：每一題是一張表，列出幾種寫法的名稱、排出來的樣子和原始碼，請選你最常打的那一種。如果要看情況、或沒有固定習慣，可以跳過那一題；再按一次自己選的那一列就能取消。選完之後，該題會顯示所有作答者的分布。'; },
   abs2: '你的選擇也會立刻套用到後面的表格、文末的樣張，以及一份可以直接貼進文件的 preamble。作答是匿名的{1}，統計會隨著其他人作答即時更新{2}。',
   showAll: '不作答也顯示統計',
   contents: '目錄',
@@ -1379,6 +1391,16 @@ $('doc').addEventListener('change', function(ev){
   if(!inp || inp.type !== 'radio' || !inp.dataset.q) return;
   answers[inp.dataset.q] = inp.value;
   saveLocal(); scheduleSave(); refresh();
+});
+// Clicking the row you already chose clears that answer.
+$('doc').addEventListener('click', function(ev){
+  var row = ev.target.closest ? ev.target.closest('.row') : null; if(!row) return;
+  var inp = row.querySelector('input');
+  if(inp && answers[inp.dataset.q] === inp.value){
+    ev.preventDefault();
+    delete answers[inp.dataset.q];
+    saveLocal(); scheduleSave(); refresh();
+  }
 });
 $('show-all').addEventListener('change', function(){ showAll = this.checked; refresh(); });
 $('demo-on').addEventListener('click', function(){ location.hash = 'demo'; });
